@@ -38,8 +38,8 @@ export class DatabaseService implements IDatabaseService {
 
   readProjectHistory(slug: string) { return readHistory(this.db, slug); }
   hasProjectHistory(slug: string) { return hasHistory(this.db, slug); }
-  restoreProjectHistory(slug: string, history: unknown, publish: (conversationId: (original: string) => string | null) => void) {
-    restoreHistory(this.db, slug, history, publish);
+  restoreProjectHistory(slug: string, history: unknown, publish: (conversationId: (original: string) => string | null) => void, replace?: boolean) {
+    restoreHistory(this.db, slug, history, publish, replace);
   }
 
   // Prepared statements — initialized once in the constructor

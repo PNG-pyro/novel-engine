@@ -120,7 +120,7 @@ async function extract(file: string, stage: string) {
   return manifest.history;
 }
 
-export async function importProject(books: string, db: IDatabaseService, file: string) {
+export async function importProject(books: string, db: IDatabaseService, file: string, syncSlug?: string) {
   const stage = await fs.mkdtemp(path.join(books, '.import-'));
   try {
     const history = await extract(file, stage);
@@ -132,7 +132,11 @@ export async function importProject(books: string, db: IDatabaseService, file: s
       const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
       if (!slug) throw new Error('Cannot derive a book folder from this title.');
       const destination = resolveWithinBook(books, slug, '');
-      if (existsSync(destination) || existsSync(path.join(books, '_archived', slug)) || db.hasProjectHistory(slug)) continue;
+      const archived = existsSync(path.join(books, '_archived', slug));
+      if (syncSlug && (syncSlug !== slug || archived)) throw new Error('Sync project title or archive state does not match.');
+      if (!syncSlug && (existsSync(destination) || archived || db.hasProjectHistory(slug))) continue;
+      const previous = path.join(stage, 'previous');
+      let moved = false;
       if (copy > 1) await fs.writeFile(path.join(root, 'about.json'), JSON.stringify({ ...about, title }, null, 2));
       let published = false;
       try {
@@ -147,12 +151,17 @@ export async function importProject(books: string, db: IDatabaseService, file: s
             }
             writeFileSync(queue, JSON.stringify(state, null, 2));
           }
-          if (existsSync(destination)) throw new Error('Book already exists.');
+          if (existsSync(destination)) {
+            if (!syncSlug) throw new Error('Book already exists.');
+            renameSync(destination, previous);
+            moved = true;
+          }
           renameSync(root, destination);
           published = true;
-        });
+        }, !!syncSlug);
       } catch (error) {
         if (published) rmSync(destination, { recursive: true });
+        if (moved) renameSync(previous, destination);
         throw error;
       }
       return title as string;

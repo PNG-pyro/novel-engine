@@ -363,6 +363,7 @@ const api = {
 
   // Catalog Export
   catalog: {
+    chooseSyncFolder: (): Promise<string | null> => ipcRenderer.invoke('catalog:chooseSyncFolder'),
     exportProject: (slug: string): Promise<string | null> => ipcRenderer.invoke('catalog:exportProject', slug),
     importProject: (): Promise<string | null> => ipcRenderer.invoke('catalog:importProject'),
     exportZip: (): Promise<string | null> =>

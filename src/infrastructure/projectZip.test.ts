@@ -106,3 +106,15 @@ it('refuses to save the archive inside the book being exported', async () => {
   await expect(exportProject(books, db, 'dawn', target, () => false)).rejects.toThrow(/outside/);
   expect(JSON.parse(await fs.readFile(target, 'utf8')).title).toBe('Dawn');
 });
+
+it('keeps the previous local history and draft if a replacement fails', async () => {
+  const data = db.readProjectHistory('dawn');
+  data.conversation_tags[0].tag_id = 'missing';
+  db.readProjectHistory = () => data;
+  await exportProject(books, db, 'dawn', zip, () => false);
+  const draft = path.join(books, 'dawn/chapters/01/draft.md');
+  await fs.writeFile(draft, 'unsynced');
+  await expect(importProject(books, db, zip, 'dawn')).rejects.toThrow(/reference/);
+  expect(db.listConversations('dawn')[0].id).toBe('a');
+  expect(await fs.readFile(draft, 'utf8')).toBe('unsynced');
+});

@@ -710,3 +710,7 @@ Extracted to a separate file. Zero imports — pure functions over static arrays
 ### Project history
 
 IDatabaseService exposes readProjectHistory, hasProjectHistory and restoreProjectHistory. The restore callback receives a lookup from source conversation IDs to imported IDs and publishes the staged folder inside the transaction.
+
+### Shared folder
+
+AppSettings has optional syncFolder, syncAuthor and syncStatus fields. IDatabaseService.restoreProjectHistory can replace an existing book inside the import transaction when invoked by sync.

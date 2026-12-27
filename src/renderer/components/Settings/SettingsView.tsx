@@ -354,6 +354,52 @@ function UsageSection(): React.ReactElement {
   );
 }
 
+function SyncSection(): React.ReactElement {
+  const { settings, load } = useSettingsStore();
+  const [error, setError] = useState('');
+  const [working, setWorking] = useState(false);
+  async function configure(action: 'choose' | 'off' | 'author') {
+    setWorking(true);
+    setError('');
+    try {
+      if (action === 'author') {
+        await window.novelEngine.settings.update({ syncAuthor: !settings?.syncAuthor });
+      } else {
+        const folder = action === 'choose' ? await window.novelEngine.catalog.chooseSyncFolder() : '';
+        if (folder === null) return;
+        await window.novelEngine.settings.update({ syncFolder: folder, syncAuthor: false, syncStatus: '' });
+      }
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally { setWorking(false); }
+  }
+  return (
+    <section className="space-y-3">
+      <SectionHeading>Folder sync</SectionHeading>
+      <HelpText>Choose the same private folder on each computer. On quit, Novel Engine saves changed books as unencrypted ZIPs with chats and history. It checks for updates at startup. Quit fully and let files finish copying before switching computers.</HelpText>
+      {settings?.syncFolder && (
+        <>
+          <p className="break-all text-sm">{settings.syncFolder}</p>
+          <label className="flex gap-2 text-sm">
+            <input type="checkbox" checked={!!settings.syncAuthor} disabled={working} onChange={() => void configure('author')} />
+            Include author name and profile
+          </label>
+          <HelpText>{settings.syncStatus || 'Quit and reopen to complete the first sync.'}</HelpText>
+          <HelpText>Earlier snapshots are kept. Disabling sync leaves the files in place.</HelpText>
+        </>
+      )}
+      <div className="flex gap-4">
+        <button disabled={working} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white" onClick={() => void configure('choose')}>
+          {settings?.syncFolder ? 'Change folder' : 'Choose sync folder'}
+        </button>
+        {settings?.syncFolder && <button disabled={working} onClick={() => void configure('off')}>Disable sync</button>}
+      </div>
+      {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
+    </section>
+  );
+}
+
 function CatalogExportSection(): React.ReactElement {
   const [exporting, setExporting] = useState(false);
   const [lastExport, setLastExport] = useState<string | null>(null);
@@ -738,6 +784,8 @@ export function SettingsView(): React.ReactElement {
               <GuidedToursSection />
               <SectionDivider />
               <UsageSection />
+              <SectionDivider />
+              <SyncSection />
               <SectionDivider />
               <CatalogExportSection />
             </>

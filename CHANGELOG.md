@@ -2554,3 +2554,10 @@ None
 
 - Install app.asar as a regular file so Electron can resolve the main process in the Nix store.
 - Give the native SQLite addon a Nix runtime path to libstdc++.
+
+## [2026-12-27] — Shared-folder handoff
+
+### Added
+
+- Opt in under Settings → Profile to exchange versioned project ZIPs at startup and quit. Optionally include the author name and profile.
+- Check content hashes, preserve previous copies, and prompt before resolving divergent changes. Tests cover two independent libraries, offline edits, broken downloads and history rollback.

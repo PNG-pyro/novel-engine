@@ -409,6 +409,9 @@ export type SavedPrompt = {
 // === Settings ===
 
 export type AppSettings = {
+  syncFolder?: string;
+  syncAuthor?: boolean;
+  syncStatus?: string;
   hasClaudeCli: boolean;   // true if `claude` CLI is detected and authenticated
   hasOllamaCli: boolean;   // true if `ollama` CLI is detected
   hasCodexCli: boolean;    // true if `codex` CLI is detected and authenticated

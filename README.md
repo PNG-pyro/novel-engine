@@ -256,3 +256,16 @@ Save your edits and let active agents and revision runs finish. On **Your booksh
 The ZIP contains the entire saved book folder, including assets, archived files and pipeline progress, plus chats, summaries, tasks, tags, file versions, usage and word counts. Treat it as private. It is unencrypted. Import only projects you trust. Machine settings, provider logins, unsaved editor recovery, live sessions and the rest of a series stay behind.
 
 An existing or archived book is preserved. A conflicting import gets a title such as *Dawn (Imported 2)*. This creates an independent copy each time. Catalog and publication ZIPs use different formats. Version 1 supports up to 19,999 book entries, 1 GiB uncompressed total and a 256 MiB manifest including history. Linked files must be replaced with ordinary files before export.
+
+## Sync between computers
+
+Use one computer at a time. Both need a build with **Settings → Profile → Folder sync**. The first portable AppImage release supports manual ZIP transfer only.
+
+1. On the computer with the latest work, choose a private shared folder in Folder sync. Optionally check **Include author name and profile** on both machines.
+2. Save edits, wait for agents to finish and fully quit Novel Engine. Wait for the new files in **Novel Engine Sync** to reach the other computer.
+3. On the other computer, select the same folder, quit and reopen. If a book already exists from a manual transfer, choose **Use shared** to receive the first computer’s copy. **Use local** publishes this machine’s version on quit. **Skip** postpones the decision.
+4. After setup, quit to publish changes and open to receive them. When offline, continue locally. Reconnect, reopen and quit to retry. A warning means the handoff is incomplete.
+
+The folder contains unencrypted, numbered project ZIPs and optional author JSON files. Only use a folder you trust. Account credentials, provider settings, custom agents and series organization remain local. Matching uses the book folder name. Renames can appear as new books. Deletions and archiving stay local.
+
+Older snapshots remain available through **Bookshelf → Import → Novel Engine project ZIP**. Before replacing a local copy, the app also keeps a dated backup in the application data directory under `sync-backups`. Backups and snapshots accumulate. Keep the latest revision for each book and the author profile in the shared folder. If two copies have the same highest revision, move one outside the folder and import it separately to compare. Disabling sync leaves existing files in place.

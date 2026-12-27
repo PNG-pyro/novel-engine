@@ -577,3 +577,7 @@ First-run initialization:
 ### Single-book transfers
 
 The trusted catalog:exportProject handler takes a slug and returns the saved ZIP path. catalog:importProject returns the restored title. Both use native file dialogs and return null on cancellation. The preload catalog object exposes exportProject and importProject alongside exportZip.
+
+### Sync directory
+
+catalog:chooseSyncFolder uses a native directory picker and prepares the Novel Engine Sync directory. Cancellation returns null. The existing settings bridge saves the selected path and author preference locally.

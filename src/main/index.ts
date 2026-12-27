@@ -1,4 +1,5 @@
-import { app, BrowserWindow, ipcMain, nativeTheme, protocol, net, shell } from 'electron';
+import { FolderSync } from '@infra/folderSync';
+import { app, dialog, BrowserWindow, ipcMain, nativeTheme, protocol, net, shell } from 'electron';
 import path from 'node:path';
 import { accessSync, constants as fsConstants, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -150,6 +151,8 @@ declare const MAIN_WINDOW_VITE_NAME: string;
 
 // Module-level references for lifecycle cleanup
 let db: DatabaseService;
+let syncOnQuit: (() => Promise<void>) | undefined;
+let finishingSync = false;
 /** The Ollama CLI runner — stops the `ollama serve` the app started when the app quits. */
 let ollamaRunner: OllamaCliRunner | null = null;
 let providerActivator: ProviderActivator | null = null;
@@ -756,7 +759,7 @@ async function initializeApp(): Promise<void> {
       : undefined,
   });
   // Finish any chapter restructure a crash or locked folder interrupted.
-  fs.listBooks()
+  await fs.listBooks()
     .then((books) => chapterStructure.recoverAll(books.map((b) => b.slug)))
     .catch((err: unknown) => console.error('[startup] Chapter recovery failed:', err));
   const unsavedText = new UnsavedTextService(new KeptTextStore(userDataPath), fs, version, isBookBusy);
@@ -783,6 +786,31 @@ async function initializeApp(): Promise<void> {
   } catch (err) {
     console.warn('[startup] pruneFileVersions failed:', err);
   }
+
+  const folderSync = new FolderSync(userDataPath, db, settings, async label => {
+    const { response } = await dialog.showMessageBox({
+      type: 'question',
+      title: 'Choose a copy to sync',
+      message: label + ' has separate local and shared copies.',
+      detail: 'Use shared to back up this computer’s copy and load the shared version. Use local to publish this computer’s version on quit. Earlier shared snapshots are kept.',
+      buttons: ['Skip', 'Use shared', 'Use local'], defaultId: 0, cancelId: 0,
+    });
+    return response === 1 ? 'shared' : response === 2 ? 'local' : 'skip';
+  }, isBookBusy);
+  async function synchronize(phase: 'open' | 'quit') {
+    try {
+      await folderSync.run(phase);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      await settings.update({ syncStatus: 'Sync incomplete. ' + reason }).catch(() => {});
+      await dialog.showMessageBox({
+        type: 'warning', title: 'Novel Engine sync', message: 'Some changes could not sync.',
+        detail: reason + '\nCheck the shared folder before switching computers. Reopen the app to retry.',
+      });
+    }
+  }
+  await synchronize('open');
+  syncOnQuit = () => synchronize('quit');
 
   // 5. Sync Electron native theme with user preference (affects window frame color)
   nativeTheme.themeSource = appSettings.theme === 'system' ? 'system' : appSettings.theme;
@@ -927,7 +955,20 @@ app.on('activate', () => {
 });
 
 // Clean up database connection and file watchers on quit
-app.on('before-quit', () => {
+app.on('will-quit', event => {
+  // All windows have closed. Keep SQLite available until the last export completes.
+  if (finishingSync) { event.preventDefault(); return; }
+  if (syncOnQuit) {
+    event.preventDefault();
+    finishingSync = true;
+    const finish = syncOnQuit;
+    syncOnQuit = undefined;
+    void finish().finally(() => {
+      finishingSync = false;
+      app.quit();
+    });
+    return;
+  }
   // An Ollama server the app started would otherwise outlive it (and keep an
   // AppImage's mount busy, so updaters think the app is still running).
   ollamaRunner?.stopServe();

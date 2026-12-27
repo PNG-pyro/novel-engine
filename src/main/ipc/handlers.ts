@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import * as fsPromises from 'node:fs/promises';
 import { createWriteStream } from 'node:fs';
 import * as path from 'node:path';
+import { prepareSyncFolder } from '@infra/folderSync';
 import { exportProject, importProject } from '@infra/projectZip';
 import { ZipArchive } from 'archiver';
 import { isTrustedAppUrl } from '../trustedUrl';
@@ -792,6 +793,16 @@ export function registerIpcHandlers(services: {
       archive.directory(distDir, false);
       archive.finalize();
     });
+  });
+
+  handle('catalog:chooseSyncFolder', async event => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) return null;
+    const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+      title: 'Choose a private shared folder', properties: ['openDirectory', 'createDirectory'],
+    });
+    if (canceled || !filePaths.length) return null;
+    return prepareSyncFolder(filePaths[0], paths.userDataPath);
   });
 
   const projectFilters = [{ name: 'Novel Engine project', extensions: ['zip'] }];

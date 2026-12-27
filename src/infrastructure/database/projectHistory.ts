@@ -37,11 +37,16 @@ const references: Record<string, string> = {
   message_id: 'messages', covers_through_message_id: 'messages',
 };
 
-export function restoreHistory(db: Database.Database, slug: string, data: unknown, publish: (conversationId: (original: string) => string | null) => void): void {
+export function restoreHistory(db: Database.Database, slug: string, data: unknown, publish: (conversationId: (original: string) => string | null) => void, replace?: boolean): void {
   const history = data as History;
   const ids = new Map<string, string>();
   db.transaction(() => {
-    if (hasHistory(db, slug)) throw new Error('Book history already exists.');
+    if (replace) {
+      // Cascades clear messages and dependent chat rows. Any import failure rolls this back.
+      for (const [table, where] of Object.entries(filters)) {
+        if (where === book) db.prepare(`DELETE FROM ${table} WHERE book_slug = ?`).run(slug);
+      }
+    } else if (hasHistory(db, slug)) throw new Error('Book history already exists.');
     for (const table of Object.keys(filters)) {
       const rows = history?.[table];
       if (!Array.isArray(rows)) throw new Error(`Missing project history for ${table}.`);

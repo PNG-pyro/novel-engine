@@ -603,3 +603,7 @@ File: `styles/globals.css`
 ### Project transfers
 
 LibraryView connects BookCard’s Export project ZIP action and ImportChoiceModal’s Novel Engine project ZIP option to the catalog bridge. It displays transfer status and errors, ignores overlapping requests and reloads the shelf after import.
+
+### Folder sync
+
+Settings → Profile contains SyncSection. Choosing a folder defaults author sharing to off. Users can change folders, opt into author transfer, see sync status or disable synchronization without removing shared files.

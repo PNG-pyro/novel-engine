@@ -241,6 +241,17 @@ describe('SettingsView', () => {
     await waitFor(() => expect(bridge.settings.update).toHaveBeenCalledWith({ checkForUpdates: true }));
   });
 
+  it('enables shared folder sync without including the author profile by default', async () => {
+    const { bridge } = renderSettings({
+      bridge: { catalog: { chooseSyncFolder: vi.fn(async () => '/share/Novel Engine Sync') } },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Profile/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Choose sync folder' }));
+    await waitFor(() => expect(bridge.settings.update).toHaveBeenCalledWith({
+      syncFolder: '/share/Novel Engine Sync', syncAuthor: false, syncStatus: '',
+    }));
+  });
+
   it('Profile tab renders the author profile and saves the author name', async () => {
     const { bridge } = renderSettings({
       bridge: {

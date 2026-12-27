@@ -415,6 +415,7 @@ export function installNovelEngineMock(overrides: BridgeOverrides = {}): NovelEn
       exportZip: vi.fn(async () => null),
     },
     catalog: {
+      chooseSyncFolder: vi.fn(async () => null),
       exportProject: vi.fn(async () => null),
       importProject: vi.fn(async () => null),
       exportZip: vi.fn(async () => null),

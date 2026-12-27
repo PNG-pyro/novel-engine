@@ -364,3 +364,7 @@ On startup, `ChatService.recoverOrphanedSessions()` checks `stream_sessions` for
 ### Project ZIP v1
 
 projectZip.ts writes novel-engine.json (version, entry inventory and history) and book/ to a temporary ZIP before renaming it. Import checks paths, counts, sizes, CRCs and inventory in a hidden staging folder. database/projectHistory.ts scopes queries to one book and restores tables in foreign-key order with fresh IDs. Revision queue links follow the new IDs. A failed publish rolls back SQL, and a failed commit removes the published folder. Live streams are excluded. Review the transfer schema when changing database columns.
+
+### FolderSync
+
+The machine-local sync-state.json maps each book slug to a revision, filename and local content digest. Novel Engine Sync holds generation-numbered ZIPs and optional author JSON files with SHA-256 in their filenames. The importer checks the download and creates a local sync-backups copy before swapping folders inside a history replacement transaction. Remote snapshots and local backups have no automatic expiration.
