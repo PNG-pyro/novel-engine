@@ -18,6 +18,7 @@ type BookCardProps = {
   onSelect: () => void;
   onChangeCover: () => void;
   onInfo: () => void;
+  onExport?: () => void;
   onArchive: () => void;
 };
 
@@ -28,6 +29,7 @@ export function BookCard({
   onSelect,
   onChangeCover,
   onInfo,
+  onExport,
   onArchive,
 }: BookCardProps): React.ReactElement {
   const cacheEntry = usePipelineStore((s) => s.cache[book.slug]);
@@ -97,6 +99,18 @@ export function BookCard({
               >
                 Book info
               </button>
+              {onExport && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMenuOpen(false);
+                    onExport();
+                  }}
+                  className="block w-full px-3 py-1.5 text-left text-xs text-ne-ink-dim hover:bg-ne-bg2 hover:text-ne-ink"
+                >
+                  Export project ZIP
+                </button>
+              )}
               <button
                 onClick={(e) => {
                   e.stopPropagation();

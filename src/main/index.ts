@@ -858,7 +858,7 @@ async function initializeApp(): Promise<void> {
 
   // 8. Register IPC handlers (with hook to switch watcher on book change)
   registerIpcHandlers(
-    { settings, agents, db, fs, chat, chatLibrary, audit, pipeline, build, usage, revisionQueue, motifLedger, notifications, version, providerRegistry: providers, providerActivator: providerActivator!, manuscriptImport, sourceGeneration, series, seriesImport, helper, findReplace, dashboard, statistics, query: queryService, updates: new GitHubReleaseChecker(app.getVersion(), UPDATE_REPOSITORY), fileOrganizer, chapterStructure, bookActivity: activity, unsavedText },
+    { settings, agents, db, fs, chat, chatLibrary, audit, pipeline, build, usage, revisionQueue, motifLedger, notifications, version, providerRegistry: providers, providerActivator: providerActivator!, manuscriptImport, sourceGeneration, series, seriesImport, helper, findReplace, dashboard, statistics, query: queryService, updates: new GitHubReleaseChecker(app.getVersion(), UPDATE_REPOSITORY), fileOrganizer, chapterStructure, bookActivity: activity, isBookBusy, unsavedText },
     { userDataPath, booksDir },
     {
       onActiveBookChanged: (slug: string) => {

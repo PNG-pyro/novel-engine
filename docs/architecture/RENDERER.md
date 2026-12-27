@@ -599,3 +599,7 @@ File: `styles/globals.css`
 - Red for errors
 - Custom scrollbar styles
 - Typography plugin for markdown rendering
+
+### Project transfers
+
+LibraryView connects BookCard’s Export project ZIP action and ImportChoiceModal’s Novel Engine project ZIP option to the catalog bridge. It displays transfer status and errors, ignores overlapping requests and reloads the shelf after import.

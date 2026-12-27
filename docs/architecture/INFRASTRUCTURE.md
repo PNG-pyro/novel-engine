@@ -360,3 +360,7 @@ On startup, `ChatService.recoverOrphanedSessions()` checks `stream_sessions` for
 - Events: folder added or removed
 - Consumer: `books:changed` IPC event → renderer bookStore reload
 - Started once at app init via `start()`
+
+### Project ZIP v1
+
+projectZip.ts writes novel-engine.json (version, entry inventory and history) and book/ to a temporary ZIP before renaming it. Import checks paths, counts, sizes, CRCs and inventory in a hidden staging folder. database/projectHistory.ts scopes queries to one book and restores tables in foreign-key order with fresh IDs. Revision queue links follow the new IDs. A failed publish rolls back SQL, and a failed commit removes the published folder. Live streams are excluded. Review the transfer schema when changing database columns.

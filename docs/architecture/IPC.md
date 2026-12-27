@@ -573,3 +573,7 @@ First-run initialization:
 
 `novel-asset://` scheme registered for serving local files to renderer:
 - `novel-asset://cover/{bookSlug}` — serves book cover images from disk
+
+### Single-book transfers
+
+The trusted catalog:exportProject handler takes a slug and returns the saved ZIP path. catalog:importProject returns the restored title. Both use native file dialogs and return null on cancellation. The preload catalog object exposes exportProject and importProject alongside exportZip.

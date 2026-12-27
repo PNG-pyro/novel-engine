@@ -1,3 +1,4 @@
+import { readHistory, hasHistory, restoreHistory } from './projectHistory';
 import type { MessageAttachment } from '@domain/selectedPassage';
 import type { ConversationSummary } from '@domain/compaction';
 import { bookRelativePath, type BookTag, type ChatFileLink, type ChatFileSource, type ChatListEntry, type ChatMetaPatch } from '@domain/chatLibrary';
@@ -34,6 +35,12 @@ const SUPERSEDED_PREFIX = '~superseded-';
 
 export class DatabaseService implements IDatabaseService {
   private db: Database.Database;
+
+  readProjectHistory(slug: string) { return readHistory(this.db, slug); }
+  hasProjectHistory(slug: string) { return hasHistory(this.db, slug); }
+  restoreProjectHistory(slug: string, history: unknown, publish: (conversationId: (original: string) => string | null) => void) {
+    restoreHistory(this.db, slug, history, publish);
+  }
 
   // Prepared statements — initialized once in the constructor
   private stmtInsertConversation: Database.Statement;

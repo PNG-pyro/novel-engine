@@ -109,6 +109,7 @@ function ignoreForPackaging(file: string): boolean {
 
 const config: ForgeConfig = {
   packagerConfig: {
+    electronZipDir: process.env.NOVEL_ENGINE_ELECTRON_ZIP_DIR,
     asar: true,
     name: 'Novel Engine',
     executableName: 'novel-engine',

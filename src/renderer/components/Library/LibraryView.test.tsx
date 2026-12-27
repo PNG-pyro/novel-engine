@@ -102,6 +102,23 @@ describe('LibraryView', () => {
     expect(useViewStore.getState().currentView).toBe('workspace');
   });
 
+  it('exports the chosen book and refreshes the shelf after a project import', async () => {
+    const { bridge } = renderLibrary({ bridge: { catalog: {
+      exportProject: vi.fn(async () => '/tmp/alpha.novel.zip'),
+      importProject: vi.fn(async () => 'Restored'),
+    } } });
+    await screen.findByText('Alpha');
+    fireEvent.click(screen.getAllByTitle('Book actions')[0]);
+    fireEvent.click(screen.getByText('Export project ZIP'));
+    await screen.findByText(/Project saved/);
+    expect(bridge.catalog.exportProject).toHaveBeenCalledWith('alpha');
+    vi.mocked(bridge.books.list).mockClear();
+    fireEvent.click(screen.getByRole('button', { name: /^Import$/ }));
+    fireEvent.click(screen.getByText('Novel Engine project ZIP'));
+    await screen.findByText(/Imported “Restored”/);
+    expect(bridge.books.list).toHaveBeenCalled();
+  });
+
   it('archives a book after confirmation and refreshes the archived list', async () => {
     const { bridge } = renderLibrary();
     await screen.findByText('Alpha');

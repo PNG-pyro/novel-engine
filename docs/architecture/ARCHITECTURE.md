@@ -363,3 +363,11 @@ The renderer layer normally uses `import type` only from domain. However, **pure
 | Markdown | marked | ^15.0.0 |
 | Archive | archiver | ^7.0.1 |
 | Build Tool | Electron Forge | ^7.11.1 |
+
+### Portable projects
+
+LibraryView invokes the catalog bridge. Main-process handlers own native dialogs and pass the books root and database service to infrastructure/projectZip.ts. The ZIP reader yauzl is bundled with the main process. The existing archiver external writes project ZIPs.
+
+### Linux packaging
+
+flake.nix exposes the default novel-engine package and development shell. package.nix builds Forge resources from locked npm dependencies, supplies the Electron ZIP through NOVEL_ENGINE_ELECTRON_ZIP_DIR and uses the nixpkgs Electron wrapper to resolve Linux libraries. The AppImage uses Forge's standard maker.

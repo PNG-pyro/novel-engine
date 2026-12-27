@@ -128,6 +128,9 @@ export interface IAgentService {
 }
 
 export interface IDatabaseService {
+  readProjectHistory(slug: string): unknown;
+  hasProjectHistory(slug: string): boolean;
+  restoreProjectHistory(slug: string, history: unknown, publish: (conversationId: (original: string) => string | null) => void): void;
   // Conversations
   createConversation(conv: Omit<Conversation, 'createdAt' | 'updatedAt'>): Conversation;
   getConversation(id: string): Conversation | null;

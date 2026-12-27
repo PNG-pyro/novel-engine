@@ -2534,3 +2534,18 @@ None
 
 ### Migration Notes
 None
+
+## [2026-12-27] — Portable novel projects
+
+### Added
+
+- Export a saved book from its bookshelf menu and restore it through Import on another computer.
+- Include project files and book-specific SQLite history in a versioned ZIP. Validate archives, reconnect revision chats, and keep existing books on name conflicts.
+- Cover cross-database transfers, duplicate titles, rollback, invalid inputs and bookshelf actions in automated tests.
+
+## [2026-12-27] — NixOS packaging
+
+### Added
+
+- Linux flake packages and a development shell for Node 22. The installed app includes a desktop entry, icon and Pandoc.
+- Forge accepts a local Electron ZIP directory for offline builds. The regular AppImage workflow continues to use Forge downloads.

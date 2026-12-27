@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import * as fsPromises from 'node:fs/promises';
 import { createWriteStream } from 'node:fs';
 import * as path from 'node:path';
+import { exportProject, importProject } from '@infra/projectZip';
 import { ZipArchive } from 'archiver';
 import { isTrustedAppUrl } from '../trustedUrl';
 import type {
@@ -114,6 +115,7 @@ export function registerIpcHandlers(services: {
   updates: IUpdateChecker;
   fileOrganizer: IFileOrganizerService;
   chapterStructure: IChapterStructureService;
+  isBookBusy: (slug: string) => boolean;
   bookActivity: { set(bookSlug: string, activity: string, running: boolean): void };
   unsavedText: IUnsavedTextService;
 }, paths: {
@@ -790,6 +792,29 @@ export function registerIpcHandlers(services: {
       archive.directory(distDir, false);
       archive.finalize();
     });
+  });
+
+  const projectFilters = [{ name: 'Novel Engine project', extensions: ['zip'] }];
+  handle('catalog:exportProject', async (event, slug: string) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) return null;
+    const { canceled, filePath } = await dialog.showSaveDialog(win, {
+      title: 'Export project with chat and revision history',
+      defaultPath: path.basename(slug) + '.novel.zip', filters: projectFilters,
+    });
+    if (canceled || !filePath) return null;
+    await exportProject(paths.booksDir, services.db, slug, filePath, () => services.isBookBusy(slug));
+    return filePath;
+  });
+
+  handle('catalog:importProject', async (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) return null;
+    const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+      title: 'Import a trusted Novel Engine project', filters: projectFilters, properties: ['openFile'],
+    });
+    if (canceled || !filePaths.length) return null;
+    return importProject(paths.booksDir, services.db, filePaths[0]);
   });
 
   // === Catalog Export ===

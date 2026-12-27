@@ -363,6 +363,8 @@ const api = {
 
   // Catalog Export
   catalog: {
+    exportProject: (slug: string): Promise<string | null> => ipcRenderer.invoke('catalog:exportProject', slug),
+    importProject: (): Promise<string | null> => ipcRenderer.invoke('catalog:importProject'),
     exportZip: (): Promise<string | null> =>
       ipcRenderer.invoke('catalog:exportZip'),
   },

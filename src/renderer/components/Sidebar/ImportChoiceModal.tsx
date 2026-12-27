@@ -1,18 +1,29 @@
 type ImportChoiceModalProps = {
   onClose: () => void;
   onImportBook: () => void;
+  onImportProject?: () => void;
   onImportSeries: () => void;
 };
 
 export function ImportChoiceModal({
   onClose,
   onImportBook,
+  onImportProject,
   onImportSeries,
 }: ImportChoiceModalProps): React.ReactElement {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div className="w-96 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-5 shadow-xl">
         <h3 className="mb-4 text-sm font-semibold text-zinc-900 dark:text-zinc-100">Import</h3>
+        {onImportProject && (
+          <button
+            onClick={() => { onClose(); onImportProject(); }}
+            className="mb-3 w-full rounded-lg border border-ne-line bg-ne-bg1 p-4 text-left hover:bg-ne-bg2"
+          >
+            <span className="block text-sm font-medium text-ne-ink">Novel Engine project ZIP</span>
+            <span className="text-xs text-ne-ink-dim">Restore a book with chats and revisions. Existing books are kept.</span>
+          </button>
+        )}
         <div className="flex gap-3">
           <button
             onClick={() => {

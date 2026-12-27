@@ -706,3 +706,7 @@ Extracted to a separate file. Zero imports — pure functions over static arrays
 | `build` | Build | (none) | `dist/output.md` exists |
 | `publish` | Publish & Audit | Quill | `source/metadata.md` exists |
 | `query-agents` | Query Agents | Quill | `source/query-tracker.md` exists |
+
+### Project history
+
+IDatabaseService exposes readProjectHistory, hasProjectHistory and restoreProjectHistory. The restore callback receives a lookup from source conversation IDs to imported IDs and publishes the staged folder inside the transaction.

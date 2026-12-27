@@ -2,6 +2,33 @@
 
 > **This is a community-maintained fork** of [Novel Engine](https://github.com/john-paul-ruf/novel-engine) by John Paul Ruf, under the same [AGPL-3.0](LICENSE) license. It is not affiliated with or endorsed by the original author, and it is separate from any paid product sold under the Novel Engine name. See [What's different in this fork](#whats-different-in-this-fork).
 
+## NixOS installation
+
+This branch builds on [Crono141’s fork](https://github.com/Crono141/novel-engine) and adds [portable projects](#move-a-work-in-progress-to-another-computer). Use this branch on both machines for project ZIP support.
+
+Run `nix run .` from this checkout, or use `nix build` and launch `./result/bin/novel-engine`. The package includes the desktop launcher, Electron and Pandoc. Install and sign in to your preferred AI provider separately.
+
+For a NixOS system flake, add this input to your flake.nix file.
+
+```nix
+inputs.novel-engine.url = "github:PNG-pyro/novel-engine/novel-custom";
+```
+
+Pass `inputs` to your module through `specialArgs`, then include the package in your system configuration.
+
+```nix
+{ inputs, pkgs, ... }:
+{
+  environment.systemPackages = [
+    inputs.novel-engine.packages.${pkgs.stdenv.hostPlatform.system}.default
+  ];
+}
+```
+
+For Home Manager, use the same package in `home.packages` with `inputs` available through `extraSpecialArgs`. To update, run `nix flake update novel-engine` in your configuration repository and rebuild as usual.
+
+For development, `nix develop` supplies Node 22 and build tools. Run `npm ci`, then `npm test`. After changing dependencies, use `prefetch-npm-deps package-lock.json` to update `npmDepsHash` in `package.nix`. For a portable Linux build, run `npm run download-pandoc` and `npm run make`. Find the AppImage under `out/make/AppImage/`.
+
 # Pitch to Publish - Youtube Demo
 [![Pitch to Publish - Demo](https://img.youtube.com/vi/OBsg2iKu_Io/maxresdefault.jpg)](https://www.youtube.com/watch?v=OBsg2iKu_Io)
 
@@ -221,3 +248,11 @@ The application code is licensed under [AGPL-3.0-only](LICENSE).
 
 *For everyone else who may be impacted by this work, or whose sensibilities I have offended.*
 *I am so sorry.  I just wanted to write my memoir and found out it is easier to write fiction than fact. This is the result.*
+
+## Move a work in progress to another computer
+
+Save your edits and let active agents and revision runs finish. On **Your bookshelf**, open the book’s **⋯** menu and choose **Export project ZIP**. Copy the resulting file to the other computer. There, choose **Import → Novel Engine project ZIP** on the bookshelf. Use a build with project ZIP support on both computers.
+
+The ZIP contains the entire saved book folder, including assets, archived files and pipeline progress, plus chats, summaries, tasks, tags, file versions, usage and word counts. Treat it as private. It is unencrypted. Import only projects you trust. Machine settings, provider logins, unsaved editor recovery, live sessions and the rest of a series stay behind.
+
+An existing or archived book is preserved. A conflicting import gets a title such as *Dawn (Imported 2)*. This creates an independent copy each time. Catalog and publication ZIPs use different formats. Version 1 supports up to 19,999 book entries, 1 GiB uncompressed total and a 256 MiB manifest including history. Linked files must be replaced with ordinary files before export.

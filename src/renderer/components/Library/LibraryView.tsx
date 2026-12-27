@@ -495,6 +495,24 @@ export function LibraryView(): React.ReactElement {
     }
   };
 
+  const [transferring, setTransferring] = useState(false);
+  const [notice, setNotice] = useState('');
+  async function transfer(slug?: string) {
+    if (transferring) return;
+    setTransferring(true);
+    setNotice(slug ? 'Exporting project…' : 'Importing project…');
+    try {
+      const catalog = window.novelEngine.catalog;
+      const result = slug ? await catalog.exportProject(slug) : await catalog.importProject();
+      if (result && !slug) await loadBooks();
+      setNotice(!result ? '' : slug ? 'Project saved to ' + result : 'Imported “' + result + '”');
+    } catch (error) {
+      setNotice('Project transfer failed. ' + (error instanceof Error ? error.message : String(error)));
+    } finally {
+      setTransferring(false);
+    }
+  }
+
   const renderCard = (book: BookSummary, volumeNumber?: number) => (
     <BookCard
       key={book.slug}
@@ -504,6 +522,7 @@ export function LibraryView(): React.ReactElement {
       onSelect={() => void handleSelectBook(book.slug)}
       onChangeCover={() => void handleCoverClick(book.slug)}
       onInfo={() => setInfoSlug(book.slug)}
+      onExport={() => void transfer(book.slug)}
       onArchive={() => setArchiveTarget(book)}
     />
   );
@@ -535,6 +554,12 @@ export function LibraryView(): React.ReactElement {
         </div>
       </div>
 
+      {notice && (
+        <div role="status" className="mt-4 flex max-w-[1180px] justify-between gap-3 rounded-lg bg-ne-bg2 p-3 text-sm text-ne-ink">
+          <span className="break-all">{notice}</span>
+          {!transferring && <button onClick={() => setNotice('')}>Dismiss</button>}
+        </div>
+      )}
       {loading && books.length === 0 ? (
         <div className="mt-10 text-sm text-ne-ink-faint">Loading books…</div>
       ) : (
@@ -608,6 +633,7 @@ export function LibraryView(): React.ReactElement {
         <ImportChoiceModal
           onClose={() => setShowImportChoice(false)}
           onImportBook={() => startImport()}
+          onImportProject={() => void transfer()}
           onImportSeries={() => startSeriesImport()}
         />
       )}
