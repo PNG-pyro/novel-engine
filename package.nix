@@ -63,7 +63,13 @@ electron_44-bin.overrideAttrs (old: {
     cd "$out/libexec/electron"
     mv electron novel-engine
     rm resources/default_app.asar
-    ln -s ${resources}/* resources/
+    # Electron treats app.asar as a virtual directory and cannot resolve an archive symlink.
+    cp ${resources}/app.asar resources/
+    # The native SQLite addon needs its own runtime path when loaded by Electron.
+    addon=app.asar.unpacked/node_modules/better-sqlite3/prebuilds/linux-${arch}.node
+    install -Dm755 "${resources}/$addon" "resources/$addon"
+    patchelf --set-rpath "${lib.makeLibraryPath [ stdenv.cc.cc ]}" "resources/$addon"
+    ln -s ${resources}/{agents,docs,export,pandoc,window-icon.png} resources/
     mkdir -p "$out/share"
     ln -s ${desktop}/share/applications "$out/share/applications"
     install -Dm644 ${./assets/icon.png} "$out/share/pixmaps/novel-engine.png"

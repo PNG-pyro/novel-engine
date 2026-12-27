@@ -2549,3 +2549,8 @@ None
 
 - Linux flake packages and a development shell for Node 22. The installed app includes a desktop entry, icon and Pandoc.
 - Forge accepts a local Electron ZIP directory for offline builds. The regular AppImage workflow continues to use Forge downloads.
+
+### Fixed
+
+- Install app.asar as a regular file so Electron can resolve the main process in the Nix store.
+- Give the native SQLite addon a Nix runtime path to libstdc++.

@@ -371,3 +371,5 @@ LibraryView invokes the catalog bridge. Main-process handlers own native dialogs
 ### Linux packaging
 
 flake.nix exposes the default novel-engine package and development shell. package.nix builds Forge resources from locked npm dependencies, supplies the Electron ZIP through NOVEL_ENGINE_ELECTRON_ZIP_DIR and uses the nixpkgs Electron wrapper to resolve Linux libraries. The AppImage uses Forge's standard maker.
+
+Electron resolves app.asar as a virtual directory, so the Nix launcher uses a regular archive file and links the agent and export resources from the Forge output. The native SQLite addon carries its own libstdc++ search path.
