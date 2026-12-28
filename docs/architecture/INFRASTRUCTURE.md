@@ -51,6 +51,8 @@ Key behavior:
 - `load(name)` returns a single `Agent` with full `systemPrompt`
 - `loadComposite(base, supplements)` concatenates base + supplement files (used for Verity phase-specific prompts)
 - `loadRaw(filename)` reads any file from agents directory by filename
+- `listPrompts()` pairs the installed and bundled Markdown for each shipped prompt except the retired Verity legacy file.
+- `savePrompt()` checks the bundled filename, nonempty content and expected installed text. It replaces the local copy by renaming a temporary file and invalidates cached agents, including pending cache fills.
 
 ### filesystem/ — Book I/O & Watchers
 

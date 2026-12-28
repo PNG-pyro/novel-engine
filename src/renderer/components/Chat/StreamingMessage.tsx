@@ -91,7 +91,7 @@ export function StreamingMessage(): React.ReactElement | null {
   if (!isStreaming) return null;
 
   return (
-    <div className="px-6 py-2">
+    <div data-live-reply className="px-6 py-2">
       <div className="max-w-3xl">
         {showStatus && (
           <div className="flex items-center gap-3 py-2 text-sm text-zinc-500 dark:text-zinc-400">

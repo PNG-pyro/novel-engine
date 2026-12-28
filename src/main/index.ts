@@ -517,7 +517,7 @@ async function initializeApp(): Promise<void> {
   // 3. Instantiate infrastructure
   const settings = new SettingsService(userDataPath);
   db = new DatabaseService(dbPath);
-  const agents = new AgentService(agentsDir);
+  const agents = new AgentService(agentsDir, agentsSourceDir);
   const fs = new FileSystemService(booksDir, userDataPath);
   const claudeClient = new ClaudeCodeClient(booksDir, db);
 

@@ -309,3 +309,48 @@ describe('SettingsView', () => {
     expect(useViewStore.getState().currentView).toBe('workspace');
   });
 });
+
+describe('Agents tab', () => {
+  const files = [
+    { filename: 'SPARK.md', content: 'My pitch prompt', bundled: 'Original pitch' },
+    { filename: 'VERITY-DRAFT.md', content: 'Draft a chapter', bundled: 'Draft a chapter' },
+  ];
+
+  it('keeps drafts across selections and tabs and stages a restore until saved', async () => {
+    const savePrompt = vi.fn(async () => undefined);
+    const listPrompts = vi.fn(async () => files);
+    renderSettings({ bridge: { agents: { listPrompts, savePrompt } } });
+    expect(listPrompts).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /🤖 Agents/ }));
+    expect(await screen.findByLabelText('Prompt text')).toHaveValue('My pitch prompt');
+    fireEvent.change(screen.getByLabelText('Prompt text'), { target: { value: 'Edited pitch' } });
+    fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'VERITY-DRAFT.md' } });
+    expect(screen.getByLabelText('Prompt text')).toHaveValue('Draft a chapter');
+    fireEvent.click(screen.getByRole('button', { name: /Writing/ }));
+    fireEvent.click(screen.getByRole('button', { name: /🤖 Agents/ }));
+    fireEvent.change(screen.getByLabelText('Prompt'), { target: { value: 'SPARK.md' } });
+    expect(screen.getByLabelText('Prompt text')).toHaveValue('Edited pitch');
+    fireEvent.click(screen.getByText('Restore default'));
+    expect(screen.getByLabelText('Prompt text')).toHaveValue('Original pitch');
+    expect(savePrompt).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Save prompt'));
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
+    expect(savePrompt).toHaveBeenCalledWith('SPARK.md', 'Original pitch', 'My pitch prompt');
+    expect(screen.getByText('Save prompt')).toBeDisabled();
+  });
+
+  it('keeps edits after a failed save and blocks blank prompts', async () => {
+    const savePrompt = vi.fn().mockRejectedValue(new Error('Changed on disk'));
+    renderSettings({ bridge: { agents: { listPrompts: vi.fn(async () => files), savePrompt } } });
+    fireEvent.click(screen.getByRole('button', { name: /🤖 Agents/ }));
+    const editor = await screen.findByLabelText('Prompt text');
+    fireEvent.change(editor, { target: { value: ' ' } });
+    expect(screen.getByText('Save prompt')).toBeDisabled();
+    fireEvent.change(editor, { target: { value: 'Keep this edit' } });
+    fireEvent.click(screen.getByText('Save prompt'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Changed on disk');
+    expect(editor).toHaveValue('Keep this edit');
+    fireEvent.click(screen.getByText('Discard changes'));
+    expect(editor).toHaveValue('My pitch prompt');
+  });
+});

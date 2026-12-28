@@ -237,6 +237,15 @@ describe('settings namespace', () => {
 });
 
 describe('agents namespace', () => {
+  it('passes prompt content and the version opened in Settings to the agent service', async () => {
+    const prompts = [{ filename: 'SPARK.md', content: 'custom', bundled: 'default' }];
+    svc.agents.listPrompts = vi.fn().mockResolvedValue(prompts);
+    svc.agents.savePrompt = vi.fn();
+    expect(await invoke('agents:listPrompts')).toEqual(prompts);
+    await invoke('agents:savePrompt', 'SPARK.md', 'edited', 'custom');
+    expect(svc.agents.savePrompt).toHaveBeenCalledWith('SPARK.md', 'edited', 'custom');
+  });
+
   it('agents:list strips systemPrompt from every agent', async () => {
     const result = (await invoke('agents:list')) as Record<string, unknown>[];
     expect(result.length).toBeGreaterThan(0);

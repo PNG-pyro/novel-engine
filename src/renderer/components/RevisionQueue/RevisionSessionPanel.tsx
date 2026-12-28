@@ -1,3 +1,4 @@
+import { useReplyScroll } from '../Chat/useReplyScroll';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { renderChatMarkdown } from '../../util/renderMarkdown';
 import { useRevisionQueueStore } from '../../stores/revisionQueueStore';
@@ -167,7 +168,7 @@ function StreamingBubble() {
   const showSpinner = !hasThinking && !hasResponse;
 
   return (
-    <div className="px-6 py-2">
+    <div data-live-reply className="px-6 py-2">
       <div className="max-w-3xl">
         {showSpinner && (
           <div className="flex items-center gap-2 py-2 text-sm text-zinc-500 dark:text-zinc-400">
@@ -314,38 +315,7 @@ function VerificationPanel() {
   const [streamingText, setStreamingText] = useState('');
   const [streamingThinking, setStreamingThinking] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const isAtBottomRef = useRef(true);
-
-  useEffect(() => {
-    const sentinel = bottomRef.current;
-    if (!sentinel) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => { isAtBottomRef.current = entry.isIntersecting; },
-      { threshold: 0.1 },
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (isAtBottomRef.current && bottomRef.current) {
-      bottomRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [panelMessages, streamingText, streamingThinking]);
-
-  useEffect(() => {
-    if (!isSending || !containerRef.current) return;
-    const container = containerRef.current;
-    const observer = new MutationObserver(() => {
-      if (isAtBottomRef.current && bottomRef.current) {
-        bottomRef.current.scrollIntoView({ behavior: 'smooth' });
-      }
-    });
-    observer.observe(container, { childList: true, subtree: true, characterData: true });
-    return () => observer.disconnect();
-  }, [isSending]);
+  const containerRef = useReplyScroll(panelMessages, isSending, verificationConversationId);
 
   useEffect(() => {
     if (!isSending) return;
@@ -424,7 +394,7 @@ function VerificationPanel() {
         ))}
 
         {isSending && (
-          <div className="px-6 py-2">
+          <div data-live-reply className="px-6 py-2">
             <div className="max-w-3xl">
               {!streamingThinking && !streamingText && (
                 <div className="flex items-center gap-2 py-2 text-sm text-zinc-500 dark:text-zinc-400">
@@ -453,8 +423,6 @@ function VerificationPanel() {
             Send a message to start the verification chat with Verity
           </div>
         )}
-
-        <div ref={bottomRef} className="h-1" />
       </div>
 
       <div className="shrink-0 border-t border-zinc-200 dark:border-zinc-700 p-3">
@@ -493,9 +461,7 @@ function PanelChatView() {
   const [streamingText, setStreamingText] = useState('');
   const [streamingThinkingText, setStreamingThinkingText] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const isAtBottomRef = useRef(true);
+  const containerRef = useReplyScroll(panelMessages, isSending, panelMessagesConvId);
 
   // Find the session for context in the header
   const session = plan?.sessions.find(s => s.id === viewingSessionId);
@@ -504,37 +470,6 @@ function PanelChatView() {
     : session
       ? `Session ${session.index}: ${session.title}`
       : 'Chat';
-
-  // Auto-scroll tracking
-  useEffect(() => {
-    const sentinel = bottomRef.current;
-    if (!sentinel) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => { isAtBottomRef.current = entry.isIntersecting; },
-      { threshold: 0.1 },
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (isAtBottomRef.current && bottomRef.current) {
-      bottomRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [panelMessages, streamingText, streamingThinkingText]);
-
-  // Mutation observer for auto-scroll during streaming
-  useEffect(() => {
-    if (!isSending || !containerRef.current) return;
-    const container = containerRef.current;
-    const observer = new MutationObserver(() => {
-      if (isAtBottomRef.current && bottomRef.current) {
-        bottomRef.current.scrollIntoView({ behavior: 'smooth' });
-      }
-    });
-    observer.observe(container, { childList: true, subtree: true, characterData: true });
-    return () => observer.disconnect();
-  }, [isSending]);
 
   // Subscribe to stream events while sending
   useEffect(() => {
@@ -609,7 +544,7 @@ function PanelChatView() {
         ))}
 
         {isSending && (
-          <div className="px-6 py-2">
+          <div data-live-reply className="px-6 py-2">
             <div className="max-w-3xl">
               {!streamingThinkingText && !streamingText && (
                 <div className="flex items-center gap-2 py-2 text-sm text-zinc-500 dark:text-zinc-400">
@@ -638,8 +573,6 @@ function PanelChatView() {
             No messages yet
           </div>
         )}
-
-        <div ref={bottomRef} className="h-1" />
       </div>
 
       {/* Input */}
@@ -688,46 +621,9 @@ function SessionPanel() {
   const activeSessionId = useRevisionQueueStore(s => s.activeSessionId);
   const plan = useRevisionQueueStore(s => s.plan);
   const panelMessages = useRevisionQueueStore(s => s.panelMessages);
-  const streamingResponse = useRevisionQueueStore(s => s.streamingResponse);
-  const streamingThinking = useRevisionQueueStore(s => s.streamingThinking);
-
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const isAtBottomRef = useRef(true);
-
   const session = plan?.sessions.find(s => s.id === viewingSessionId);
-
-  useEffect(() => {
-    const sentinel = bottomRef.current;
-    if (!sentinel) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => { isAtBottomRef.current = entry.isIntersecting; },
-      { threshold: 0.1 }
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (isAtBottomRef.current && bottomRef.current) {
-      bottomRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [panelMessages]);
-
   const isActive = session?.id === activeSessionId;
-  const isStreaming = isActive && (streamingResponse.length > 0 || streamingThinking.length > 0);
-
-  useEffect(() => {
-    if (!isStreaming || !containerRef.current) return;
-    const container = containerRef.current;
-    const observer = new MutationObserver(() => {
-      if (isAtBottomRef.current && bottomRef.current) {
-        bottomRef.current.scrollIntoView({ behavior: 'smooth' });
-      }
-    });
-    observer.observe(container, { childList: true, subtree: true, characterData: true });
-    return () => observer.disconnect();
-  }, [isStreaming]);
+  const containerRef = useReplyScroll(panelMessages, isActive, viewingSessionId);
 
   if (!session) return null;
 
@@ -749,8 +645,6 @@ function SessionPanel() {
             Click "Run Session" to start
           </div>
         )}
-
-        <div ref={bottomRef} className="h-1" />
       </div>
 
       <CliActivityMini sessionId={session.id} />

@@ -15,6 +15,7 @@ Everything in `src/domain/`. Pure TypeScript declarations — zero imports from 
 | `AgentName` | `'Spark' \| 'Verity' \| 'Ghostlight' \| 'Lumen' \| 'Sable' \| 'Forge' \| 'Quill' \| 'Wrangler' \| 'Helper'` | AgentService, ChatService, HelperService, UI |
 | `CreativeAgentName` | `Exclude<AgentName, 'Wrangler' \| 'Helper'>` | Pipeline, stores, quick actions |
 | `AgentMeta` | `{ name, filename, role, color, thinkingBudget, maxTurns }` | AGENT_REGISTRY |
+| `AgentPrompt` | `{ filename, content, bundled }` | Local and default Markdown for Settings |
 | `Agent` | `AgentMeta & { systemPrompt }` | AgentService.load() |
 
 ### Book
@@ -258,6 +259,8 @@ Implemented by: `AgentService` (`src/infrastructure/agents/`)
 
 | Method | Signature | Returns |
 |--------|-----------|---------|
+| `listPrompts` | `() => Promise<AgentPrompt[]>` | Installed and bundled prompt text |
+| `savePrompt` | `(filename, content, expected) => Promise<void>` | Save a local edit if the installed text matches |
 | `loadAll` | `() => Promise<Agent[]>` | All agents with system prompts |
 | `load` | `(name: AgentName) => Promise<Agent>` | Single agent |
 | `loadComposite` | `(baseFilename: string, supplements: string[]) => Promise<string>` | Concatenated prompt string |

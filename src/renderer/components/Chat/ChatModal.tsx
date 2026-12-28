@@ -1,4 +1,5 @@
-import { useEffect, useRef, useCallback, useMemo, useState } from 'react';
+import { useReplyScroll } from './useReplyScroll';
+import { useEffect, useCallback, useMemo, useState } from 'react';
 import { renderChatMarkdown } from '../../util/renderMarkdown';
 import { useModalChatStore } from '../../stores/modalChatStore';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -115,7 +116,7 @@ function ModalMessageList(): React.ReactElement {
   const streamBuffer = useModalChatStore((s) => s.streamBuffer);
   const thinkingBuffer = useModalChatStore((s) => s.thinkingBuffer);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const containerRef = useReplyScroll(messages, isStreaming, conversation?.id);
 
   const streamHtml = useMemo(() => {
     if (!streamBuffer) return '';
@@ -126,10 +127,6 @@ function ModalMessageList(): React.ReactElement {
 
   // Rotate through fun status phrases every 15–30 s while waiting
   const rotatingStatus = useRotatingStatus(showStatus);
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length, streamBuffer, thinkingBuffer]);
 
   if (messages.length === 0 && !isStreaming) {
     return (
@@ -142,7 +139,7 @@ function ModalMessageList(): React.ReactElement {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto py-4">
+    <div ref={containerRef} className="flex-1 overflow-y-auto py-4">
       {messages.map((msg) => (
         <MessageBubble
           key={msg.id}
@@ -152,7 +149,7 @@ function ModalMessageList(): React.ReactElement {
       ))}
 
       {isStreaming && (
-        <div className="px-6 py-2">
+        <div data-live-reply className="px-6 py-2">
           {isThinking && thinkingBuffer && (
             <ThinkingBlock content={thinkingBuffer} isStreaming={true} />
           )}
@@ -178,8 +175,6 @@ function ModalMessageList(): React.ReactElement {
           )}
         </div>
       )}
-
-      <div ref={messagesEndRef} />
     </div>
   );
 }

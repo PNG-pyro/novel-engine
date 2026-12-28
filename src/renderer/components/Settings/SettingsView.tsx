@@ -1,3 +1,4 @@
+import { AgentPromptsSection } from './AgentPromptsSection';
 import { useState, useEffect, useCallback } from 'react';
 import { renderMarkdown } from '../../util/renderMarkdown';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -716,10 +717,11 @@ function GuidedToursSection(): React.ReactElement {
   );
 }
 
-type SettingsTab = 'writing' | 'providers' | 'appearance' | 'profile';
+type SettingsTab = 'writing' | 'agents' | 'providers' | 'appearance' | 'profile';
 
 const TAB_LABELS: Record<SettingsTab, string> = {
   writing: '✍️ Writing',
+  agents: '🤖 Agents',
   providers: '🔌 Providers',
   appearance: '🎨 Appearance',
   profile: '👤 Profile',
@@ -731,8 +733,8 @@ export function SettingsView(): React.ReactElement {
   return (
     <div className="flex h-full flex-col bg-ne-bg0">
       {/* Tab bar */}
-      <div className="flex shrink-0 border-b border-ne-line bg-ne-bg0 px-6 pt-4">
-        {(['writing', 'providers', 'appearance', 'profile'] as SettingsTab[]).map((tab) => (
+      <div className="flex shrink-0 overflow-x-auto whitespace-nowrap border-b border-ne-line bg-ne-bg0 px-6 pt-4">
+        {(['writing', 'agents', 'providers', 'appearance', 'profile'] as SettingsTab[]).map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
@@ -751,6 +753,7 @@ export function SettingsView(): React.ReactElement {
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto max-w-[700px] space-y-8 px-6 py-8">
 
+          <AgentPromptsSection active={activeTab === 'agents'} />
           {activeTab === 'writing' && (
             <>
               <ModelSelectionSection onOpenProviders={() => setActiveTab('providers')} />

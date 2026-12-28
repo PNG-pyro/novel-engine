@@ -46,7 +46,7 @@ src/
 │   │   ├── DatabaseService.ts               # Conversations, messages, usage, stream events repos
 │   │   └── index.ts
 │   ├── agents/
-│   │   ├── AgentService.ts                  # Reads agent .md files from disk, composite loading
+│   │   ├── AgentService.ts                  # Loads agent prompts and saves local edits
 │   │   └── index.ts
 │   ├── filesystem/
 │   │   ├── FileSystemService.ts             # Book CRUD, file I/O, shelved pitches, pitch room
@@ -139,12 +139,12 @@ src/
     ├── tours/
     │   └── tourDefinitions.ts            # Step arrays for welcome, first-book, pipeline-intro tours
     ├── components/
-    │   ├── common/                          # Tooltip, GuidedTourOverlay
+    │   ├── common/                          # Tooltip, GuidedTourOverlay, CollapsibleSidebar
     │   ├── Layout/                          # AppLayout, Sidebar, TitleBar, ResizeHandle
     │   ├── Onboarding/                      # OnboardingWizard
-    │   ├── Settings/                        # SettingsView
+    │   ├── Settings/                        # SettingsView, AgentPromptsSection
     │   ├── Sidebar/                         # BookPanel, PipelineTracker, ImportChoiceModal, action buttons
-    │   ├── Chat/                            # ChatView, MessageBubble, ThinkingBlock, ChatInput, etc.
+    │   ├── Chat/                            # ChatView, MessageBubble, ThinkingBlock, ChatInput, useReplyScroll
     │   ├── Files/                           # FilesView (5-tab), FileBrowser, FileEditor
     │   ├── Build/                           # BuildView
     │   ├── PitchRoom/                       # PitchRoomView
@@ -176,7 +176,7 @@ Composition root: `src/main/index.ts`
 ```
 SettingsService(userDataPath)
 DatabaseService(dbPath)
-AgentService(agentsDir)
+AgentService(agentsDir, agentsSourceDir)
 FileSystemService(booksDir, userDataPath)
 ClaudeCodeClient(booksDir, db)
 CodexCliClient(booksDir, db)

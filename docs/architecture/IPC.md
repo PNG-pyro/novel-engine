@@ -37,6 +37,8 @@ Everything in `src/main/ipc/` and `src/preload/`. Thin adapter layer between app
 
 | Channel | Direction | Handler | Returns |
 |---------|-----------|---------|---------|
+| `agents:listPrompts` | invoke | `agents.listPrompts()` | `AgentPrompt[]` |
+| `agents:savePrompt` | invoke | `agents.savePrompt(filename, content, expected)` | `void` |
 | `agents:list` | invoke | `agentService.loadAll()` → strips systemPrompt | `AgentMeta[]` |
 | `agents:get` | invoke | `agentService.load(name)` → strips systemPrompt | `AgentMeta` |
 

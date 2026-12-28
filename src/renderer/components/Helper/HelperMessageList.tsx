@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+import { useReplyScroll } from '../Chat/useReplyScroll';
 import type { Message } from '@domain/types';
 
 export function HelperMessageList(props: {
@@ -10,11 +10,7 @@ export function HelperMessageList(props: {
   statusMessage: string;
 }): React.ReactElement {
   const { messages, isStreaming, isThinking, streamBuffer, statusMessage } = props;
-  const bottomRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length, streamBuffer, isStreaming]);
+  const containerRef = useReplyScroll(messages, isStreaming, messages[0]?.conversationId);
 
   if (messages.length === 0 && !isStreaming) {
     return (
@@ -35,10 +31,11 @@ export function HelperMessageList(props: {
   }
 
   return (
-    <div className="space-y-3 p-4">
+    <div ref={containerRef} className="h-full overflow-y-auto space-y-3 p-4">
       {messages.map((msg) => (
         <div
           key={msg.id}
+          data-saved-reply={msg.role === 'assistant' || undefined}
           className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
         >
           <div
@@ -54,7 +51,7 @@ export function HelperMessageList(props: {
       ))}
 
       {isStreaming && (
-        <div className="flex justify-start">
+        <div data-live-reply className="flex justify-start">
           <div className="max-w-[85%] rounded-2xl bg-zinc-100 px-4 py-2 text-sm text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100">
             {isThinking && (
               <div className="mb-1 text-xs text-amber-500 dark:text-amber-400">Thinking...</div>
@@ -76,8 +73,6 @@ export function HelperMessageList(props: {
           </div>
         </div>
       )}
-
-      <div ref={bottomRef} />
     </div>
   );
 }

@@ -281,6 +281,8 @@ export function installNovelEngineMock(overrides: BridgeOverrides = {}): NovelEn
       loadAuthorProfile: vi.fn(async () => ''),
     },
     agents: {
+      listPrompts: vi.fn(async () => []),
+      savePrompt: vi.fn(async () => undefined),
       list: vi.fn(async () => []),
       get: vi.fn(async () => makeAgentMeta()),
     },

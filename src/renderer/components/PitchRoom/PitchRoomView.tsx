@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useReplyScroll } from '../Chat/useReplyScroll';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { renderChatMarkdown } from '../../util/renderMarkdown';
 import { AGENT_REGISTRY } from '@domain/constants';
 import { randomPitchRoomFlavor } from '@domain/statusMessages';
@@ -34,7 +35,7 @@ function PitchRoomStreamingMessage(): React.ReactElement | null {
   const sparkMeta = AGENT_REGISTRY.Spark;
 
   return (
-    <div className="px-6 py-3">
+    <div data-live-reply className="px-6 py-3">
       <div className="flex items-start gap-3">
         <div
           className="mt-1 h-2 w-2 shrink-0 rounded-full"
@@ -158,9 +159,7 @@ export function PitchRoomView(): React.ReactElement {
   const overrideThinkingBudget = useSettingsStore((s) => s.settings?.overrideThinkingBudget ?? false);
   const globalThinkingBudget = useSettingsStore((s) => s.settings?.thinkingBudget ?? 5000);
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const isAtBottomRef = useRef(true);
+  const containerRef = useReplyScroll(messages, isStreaming, activeConversation?.id);
 
   // Thinking budget slider state — uses global override when enabled, otherwise Spark's default
   const defaultThinkingBudget = !enableThinking ? 0
@@ -192,49 +191,6 @@ export function PitchRoomView(): React.ReactElement {
   useEffect(() => {
     ensureConversation();
   }, [ensureConversation]);
-
-  // Track if user is at bottom
-  useEffect(() => {
-    const sentinel = bottomRef.current;
-    if (!sentinel) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isAtBottomRef.current = entry.isIntersecting;
-      },
-      { threshold: 0.1 },
-    );
-
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, []);
-
-  // Scroll to bottom on new messages
-  useEffect(() => {
-    if (isAtBottomRef.current && bottomRef.current) {
-      bottomRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [messages]);
-
-  // Auto-scroll during streaming
-  useEffect(() => {
-    if (!isStreaming || !containerRef.current) return;
-
-    const container = containerRef.current;
-    const observer = new MutationObserver(() => {
-      if (isAtBottomRef.current) {
-        container.scrollTop = container.scrollHeight;
-      }
-    });
-
-    observer.observe(container, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    });
-
-    return () => observer.disconnect();
-  }, [isStreaming]);
 
   const sparkMeta = AGENT_REGISTRY.Spark;
   const { navigate } = useViewStore();
@@ -295,7 +251,6 @@ export function PitchRoomView(): React.ReactElement {
           <MessageBubble key={message.id} message={message} />
         ))}
         <PitchRoomStreamingMessage />
-        <div ref={bottomRef} className="h-1" />
       </div>
 
       {/* Chat input */}

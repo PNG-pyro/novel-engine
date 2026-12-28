@@ -1,3 +1,4 @@
+import { CollapsibleSidebar } from '../common/CollapsibleSidebar';
 import { ActionMenu, useActionMenu } from '../common/ActionMenu';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { normalizeBookPath } from '@domain/bookPaths';
@@ -282,12 +283,11 @@ export function ManuscriptView(): React.ReactElement {
     }
   }, []);
 
-  /** Switching Editor ⇄ RAW carries unsaved work across (saved first, like leaving the editor). */
-  /** "Chapter 3" above the text, in the Reader and the Editor alike. */
+  // Keep the display title outside the editable and selectable prose.
   const chapterLabel =
     selectedChapter?.kind === 'body' ? (
-      <div className="mx-auto mb-3 max-w-[68ch] font-ne-ui text-[13px] font-semibold uppercase tracking-[0.1em] text-ne-brass">
-        Chapter {selectedChapter.number}
+      <div className="mx-auto mb-3 max-w-[68ch] break-words font-ne-ui text-[13px] font-semibold uppercase tracking-[0.1em] text-ne-brass">
+        Chapter {selectedChapter.number} — {selectedChapter.title}
       </div>
     ) : null;
 
@@ -305,6 +305,7 @@ export function ManuscriptView(): React.ReactElement {
     },
   });
 
+  /** Switching Editor ⇄ RAW saves unsaved work before changing modes. */
   const handleModeChange = async (next: Mode): Promise<void> => {
     if (next === mode) return;
     const place = captureScrollAnchor(viewRef.current);
@@ -453,18 +454,20 @@ export function ManuscriptView(): React.ReactElement {
 
   return (
     <div className="flex h-full min-h-0 bg-ne-bg0">
-      <ChapterRail
-        activeSlug={activeSlug}
-        chapters={chapters}
-        loading={chaptersLoading}
-        selectedSlug={selectedSlug}
-        onSelect={handleSelectChapter}
-        onOpenNotes={handleOpenNotes}
-        onDeepDive={(slug) => void deepDive(slug)}
-        isDeepDiving={isDeepDiving}
-        structure={structure}
-        oddFolders={oddFolders}
-      />
+      <CollapsibleSidebar id="manuscript-chapters" label="chapter list" storageKey="novel-engine:chapter-rail-collapsed">
+        <ChapterRail
+          activeSlug={activeSlug}
+          chapters={chapters}
+          loading={chaptersLoading}
+          selectedSlug={selectedSlug}
+          onSelect={handleSelectChapter}
+          onOpenNotes={handleOpenNotes}
+          onDeepDive={(slug) => void deepDive(slug)}
+          isDeepDiving={isDeepDiving}
+          structure={structure}
+          oddFolders={oddFolders}
+        />
+      </CollapsibleSidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <UnsavedTextBanner bookSlug={activeSlug} />

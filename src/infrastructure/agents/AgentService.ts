@@ -1,17 +1,57 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { IAgentService } from '@domain/interfaces';
-import type { Agent, AgentMeta, AgentName } from '@domain/types';
+import type { Agent, AgentMeta, AgentName, AgentPrompt } from '@domain/types';
 import { AGENT_REGISTRY, CREATIVE_AGENT_NAMES, PIPELINE_PHASES } from '@domain/constants';
 
 export class AgentService implements IAgentService {
-  /** Cached agent list — .md files don't change while the app is running. */
   private _cache: Agent[] | null = null;
+  private generation = 0;
+  private saving = new Set<string>();
 
-  constructor(private readonly agentsDir: string) {}
+  constructor(private readonly agentsDir: string, private readonly bundledDir?: string) {}
+
+  private async promptNames(): Promise<string[]> {
+    if (!this.bundledDir) throw new Error('Bundled prompts are unavailable.');
+    const entries = await readdir(this.bundledDir, { withFileTypes: true });
+    return entries.filter((entry) => entry.isFile() && /\.md$/i.test(entry.name) && entry.name !== 'VERITY-LEGACY.md')
+      .map((entry) => entry.name).sort();
+  }
+
+  async listPrompts(): Promise<AgentPrompt[]> {
+    const names = await this.promptNames();
+    return Promise.all(names.map(async (filename) => ({
+      filename,
+      content: await this.loadRaw(filename),
+      bundled: await readFile(join(this.bundledDir!, filename), 'utf8'),
+    })));
+  }
+
+  async savePrompt(filename: string, content: string, expected: string): Promise<void> {
+    // Only allow exact filenames from the application's bundled prompt directory.
+    if (!(await this.promptNames()).includes(filename)) throw new Error('Unknown agent prompt.');
+    if (typeof content !== 'string' || !content.trim()) throw new Error('A prompt cannot be empty.');
+    if (this.saving.has(filename)) throw new Error('This prompt is already being saved.');
+    this.saving.add(filename);
+    const target = join(this.agentsDir, filename);
+    const temp = target + '.' + randomUUID() + '.tmp';
+    try {
+      if (await this.loadRaw(filename) !== expected) {
+        throw new Error('This prompt changed on disk. Copy your edits before reloading.');
+      }
+      await writeFile(temp, content, { flag: 'wx', mode: 0o600 });
+      await rename(temp, target);
+      this.invalidateCache();
+    } finally {
+      this.saving.delete(filename);
+      await unlink(temp).catch(() => {});
+    }
+  }
 
   /** Force a re-read on the next load call (e.g. after the user edits an agent prompt). */
   invalidateCache(): void {
+    this.generation++;
     this._cache = null;
   }
 
@@ -92,6 +132,7 @@ export class AgentService implements IAgentService {
   private async loadAllIncludingWrangler(): Promise<Agent[]> {
     if (this._cache !== null) return this._cache;
 
+    const generation = this.generation;
     let files: string[];
     try {
       files = await readdir(this.agentsDir);
@@ -139,7 +180,7 @@ export class AgentService implements IAgentService {
       });
     }
 
-    this._cache = agents;
+    if (generation === this.generation) this._cache = agents;
     return agents;
   }
 }

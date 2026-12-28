@@ -85,6 +85,24 @@ describe('ManuscriptView', () => {
     expect(screen.getByText(/2,100 words/)).toBeInTheDocument();
   });
 
+  it('keeps the chapter title visible when the chapter list is hidden and remembers the layout', async () => {
+    const view = renderView();
+    await screen.findByText('Opening prose.');
+    fireEvent.click(screen.getByText('The Burger'));
+    expect(await screen.findByText('Chapter 2 — The Burger')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Hide chapter list' }));
+    expect(screen.getByText('The Burger')).not.toBeVisible();
+    expect(screen.getByText('Chapter 2 — The Burger')).toBeVisible();
+    expect(screen.getByText('Burger prose.')).toBeVisible();
+    view.unmount();
+
+    renderView();
+    const show = await screen.findByRole('button', { name: 'Show chapter list' });
+    expect(show).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(show);
+    expect(await screen.findByText('The Burger')).toBeVisible();
+  });
+
   it('selects only the displayed prose and enables Copy', async () => {
     renderView();
     const paragraph = await screen.findByText('Opening prose.');

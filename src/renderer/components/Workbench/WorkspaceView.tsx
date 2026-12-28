@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Icon } from '../common/Icon';
+import { CollapsibleSidebar } from '../common/CollapsibleSidebar';
 import type { PipelinePhase } from '@domain/types';
 import { usePipelineStore } from '../../stores/pipelineStore';
 import { useWorkspaceStore } from '../../stores/workspaceStore';
@@ -41,23 +40,6 @@ function LockedPhaseCard({
  * phase↔conversation wiring (auto-activation) via usePhaseConversations.
  */
 export function WorkspaceView(): React.ReactElement {
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(COLLAPSED_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
-
-  function togglePipeline() {
-    setCollapsed(!collapsed);
-    try {
-      localStorage.setItem(COLLAPSED_KEY, String(!collapsed));
-    } catch {
-      // The toggle still works when storage is unavailable.
-    }
-  }
-
   const phases = usePipelineStore((s) => s.phases);
   const selectedPhaseId = useWorkspaceStore((s) => s.selectedPhaseId);
 
@@ -67,24 +49,9 @@ export function WorkspaceView(): React.ReactElement {
 
   return (
     <div className="flex h-full min-h-0 bg-ne-bg0">
-      <div className="relative shrink-0">
-        <div id="workspace-pipeline" hidden={collapsed} className="h-full">
-          <PipelineSpine />
-        </div>
-        <button
-          type="button"
-          aria-controls="workspace-pipeline"
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? 'Show pipeline steps' : 'Hide pipeline steps'}
-          title={collapsed ? 'Show pipeline steps' : 'Hide pipeline steps'}
-          onClick={togglePipeline}
-          className={`absolute top-1/2 z-20 flex h-9 w-4 -translate-y-1/2 items-center justify-center rounded border border-ne-line bg-ne-bg1 text-ne-ink-faint transition-colors hover:text-ne-brass-hi ${
-            collapsed ? 'left-0' : '-right-2'
-          }`}
-        >
-          <Icon name="chevronRight" size={11} strokeWidth={2} className={collapsed ? '' : 'rotate-180'} />
-        </button>
-      </div>
+      <CollapsibleSidebar id="workspace-pipeline" label="pipeline steps" storageKey={COLLAPSED_KEY}>
+        <PipelineSpine />
+      </CollapsibleSidebar>
       <div className="flex min-w-0 flex-1 flex-col">
         <PhaseHeader phase={selectedPhase} />
         <div className="min-h-0 flex-1">

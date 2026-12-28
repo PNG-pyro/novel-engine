@@ -72,6 +72,8 @@ export function makeFakeAgents(prompts: Record<string, string> = {}): IAgentServ
     };
   };
   return {
+    listPrompts: async () => [],
+    savePrompt: async () => undefined,
     loadAll: async () => (Object.keys(AGENT_REGISTRY) as AgentName[]).map(agentFor),
     load: async (name: AgentName) => agentFor(name),
     loadComposite: async (base: string, supplements: string[]) =>

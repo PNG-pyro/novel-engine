@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer } from 'electron';
 import type {
   ActiveStreamInfo,
   AgentMeta,
+  AgentPrompt,
   AgentName,
   AppSettings,
   ApprovalAction,
@@ -88,6 +89,9 @@ const api = {
 
   // Agents
   agents: {
+    listPrompts: (): Promise<AgentPrompt[]> => ipcRenderer.invoke('agents:listPrompts'),
+    savePrompt: (filename: string, content: string, expected: string): Promise<void> =>
+      ipcRenderer.invoke('agents:savePrompt', filename, content, expected),
     list: (): Promise<AgentMeta[]> => ipcRenderer.invoke('agents:list'),
     get: (name: AgentName): Promise<AgentMeta> => ipcRenderer.invoke('agents:get', name),
   },

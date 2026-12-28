@@ -229,6 +229,10 @@ export function registerIpcHandlers(services: {
 
   // === Agents ===
 
+  handle('agents:listPrompts', () => services.agents.listPrompts());
+  handle('agents:savePrompt', (_, filename: string, content: string, expected: string) =>
+    services.agents.savePrompt(filename, content, expected));
+
   handle('agents:list', async () => {
     const agents = await services.agents.loadAll();
     return agents.map(({ systemPrompt: _prompt, ...meta }): AgentMeta => meta);

@@ -55,7 +55,7 @@ export const MessageBubble = memo(function MessageBubble({ message, toolActivity
   }
 
   return (
-    <div className="flex justify-start px-6 py-2">
+    <div data-saved-reply className="flex justify-start px-6 py-2">
       <div className="max-w-3xl">
         {hasThinking && (
           <ThinkingBlock

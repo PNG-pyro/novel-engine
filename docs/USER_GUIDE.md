@@ -414,6 +414,14 @@ Each series has a **series bible** — a shared document describing overarching 
 
 Access settings from the gear icon in the sidebar or **Settings** in the menu.
 
+### Agents
+
+Open **Settings → Agents** and pick a prompt. Start with an agent’s main instructions for general preferences. For changes that only affect one task, choose its instructions instead. For example, choose **Verity Draft** to change the way Verity drafts chapters.
+
+Try adding one sentence in plain language, such as “When a character is nervous, show it through a small physical action.” Keep placeholders, file paths and required output formats intact. Choose **Save prompt** and try the same request in a new chat to see how the response changes. Edits apply across all books on this device.
+
+**Discard changes** brings back your last save. **Restore default** puts the bundled instructions in the editor for review. Choose **Save prompt** to keep them or **Discard changes** to return to your saved version. Save each edited prompt before closing the app.
+
 ### Model Selection
 
 Choose the default AI model for agent interactions:
@@ -553,7 +561,7 @@ Each book is a self-contained directory with `about.json`, `source/`, `chapters/
 
 ### Customizing Agent Prompts
 
-Agent system prompts are stored in the `custom-agents/` directory (inside the user data path). You can edit these `.md` files to customize how each agent behaves. Changes take effect on the next conversation.
+Agent system prompts are stored in the `custom-agents/` directory (inside the user data path). Use **Settings → Agents** to edit these files. Saved edits take effect the next time the app loads those instructions.
 
 **Updates:** When the app updates, it refreshes the agent files you have not changed, so you get the improved defaults. Files you have edited are left exactly as they are. If an update changes the default prompts significantly, you may want to compare your edited copies with the new defaults (in the app's `agents/` resources) and merge the changes by hand.
 

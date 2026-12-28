@@ -2602,3 +2602,53 @@ An arrow on the pipeline divider hides or restores the steps. Workspace remember
 
 ### Migration Notes
 None.
+
+## [2026-12-27] — Edit agent prompts in Settings
+
+### Summary
+
+The Agents tab lets writers edit installed instructions and task templates across books. Restoring a default stages it for review before saving.
+
+### Added
+- `src/renderer/components/Settings/AgentPromptsSection.tsx` — Prompt picker, Markdown editor, drafting guidance, discard and restore controls.
+
+### Changed
+- `src/domain/types.ts` and `src/domain/interfaces.ts` — Added AgentPrompt and prompt editing methods.
+- `src/infrastructure/agents/AgentService.ts` and `src/main/index.ts` — Read bundled originals, check for conflicting changes, replace local copies and refresh the cache.
+- `src/main/ipc/handlers.ts` and `src/preload/index.ts` — Exposed agents:listPrompts and agents:savePrompt.
+- `src/renderer/components/Settings/SettingsView.tsx` — Added the Agents tab.
+- Updated AgentService and SettingsView tests, test doubles, the user guide and architecture documentation.
+
+### Migration Notes
+None. Existing custom prompts remain in place.
+
+## [2026-12-27] — Collapsible chapter list and manuscript titles
+
+### Summary
+
+Writers can hide the chapter list and still see the chapter number and title above the prose in Reader and Editor.
+
+### Added
+- `src/renderer/components/common/CollapsibleSidebar.tsx` — Shared sidebar arrow with persistent visibility.
+
+### Changed
+- `src/renderer/components/Manuscript/ManuscriptView.tsx` — Added the toggle and chapter title.
+- `src/renderer/components/Workbench/WorkspaceView.tsx` — Reused the shared toggle with the original pipeline preference.
+- `src/renderer/components/Manuscript/ManuscriptView.test.tsx` — Covers title, visibility and persistence.
+
+### Migration Notes
+None.
+
+## [2026-12-27] — Keep the start of long chat replies in view
+
+### Summary
+
+Agent replies scroll into view until their first line reaches the top. Readers can then scroll at their own pace while the reply streams and after it finishes.
+
+### Added
+- `src/renderer/components/Chat/useReplyScroll.ts` — Shared scroll handling for streaming and saved replies.
+
+### Changed
+- `MessageList.tsx`, `MessageBubble.tsx`, `StreamingMessage.tsx` and `ChatModal.tsx` — Bound automatic scrolling to the current reply.
+- `PitchRoomView.tsx`, `HelperMessageList.tsx` and `RevisionSessionPanel.tsx` — Use the same behavior in supporting chats.
+- `MessageList.test.tsx` — Exercise growth, completion, manual scrolling and sending the next message.

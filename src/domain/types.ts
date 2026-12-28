@@ -8,6 +8,12 @@ export type AgentName = 'Spark' | 'Verity' | 'Ghostlight' | 'Lumen' | 'Sable' | 
 // The 7 creative agents that the author interacts with
 export type CreativeAgentName = Exclude<AgentName, 'Wrangler' | 'Helper'>;
 
+export type AgentPrompt = {
+  filename: string;
+  content: string;
+  bundled: string;
+};
+
 export type AgentMeta = {
   name: AgentName;
   filename: string;        // e.g. "SPARK.md"

@@ -433,6 +433,7 @@ Gate: `App.tsx` checks `settings.initialized` — if false, renders `OnboardingW
 
 | File | Purpose |
 |------|---------|
+| `AgentPromptsSection.tsx` | Loads prompts when Agents opens, keeps drafts by filename across tab switches, and stages bundled defaults for explicit saving. |
 | `SettingsView.tsx` | Full settings panel: built-in CLI status for Claude/Codex/Ollama, providers, primary/secondary model selection from the same `window.novelEngine.models.getAvailable()` provider groups, thinking, theme, author profile, usage stats, catalog export. Primary model changes switch the active provider; stale primary selections show a warning and visually fall back to the first available model until updated. Secondary model changes only persist `secondaryModel`. Ollama copy points users to `ollama pull model-name` and `ollama list` for local discovery. |
 | `ProviderSection.tsx` | Provider management: cards with status dots, active badge, active-provider switch, test connectivity, optional advanced endpoint override for Ollama CLI, endpoint field for llama-server, add/remove/toggle, "Add Provider" form |
 
@@ -470,6 +471,7 @@ Gate: `App.tsx` checks `settings.initialized` — if false, renders `OnboardingW
 | `ChatInput.tsx` | Message input with quick actions and thinking budget controls |
 | `MessageBubble.tsx` | Single message with copy/save-to-file buttons |
 | `MessageList.tsx` | Scrollable message history with auto-scroll |
+| `useReplyScroll.ts` | Shared by Workspace, modal, Pitch Room, Helper and revision chats. ResizeObserver follows live replies up to their top edge. Saved replies respect the same limit. Scrolling away pauses following until the reader returns to the bottom or sends a message. |
 | `StreamingMessage.tsx` | Live-updating message during CLI stream |
 | `ThinkingBlock.tsx` | Collapsible thinking block display |
 | `ThinkingBudgetSlider.tsx` | Per-message thinking budget override control |
@@ -619,3 +621,7 @@ In `src/renderer/components/Manuscript/ManuscriptView.tsx`, `ReaderProse` uses `
 ### Workspace pipeline visibility
 
 `Workbench/WorkspaceView.tsx` keeps `PipelineSpine` mounted while hidden to preserve its scroll position and resize state. The divider button stays available on the left edge. The local storage key `novel-engine:pipeline-spine-collapsed` stores visibility across books and sessions, independently of the saved width.
+
+### Manuscript chapter list and titles
+
+`ManuscriptView` and `WorkspaceView` share `common/CollapsibleSidebar.tsx`. Each sidebar keeps its children mounted. The chapter list saves visibility under `novel-engine:chapter-rail-collapsed` independently of the pipeline. Reader and Editor display the chapter list title beside the body chapter number, outside the prose and its Select All range.

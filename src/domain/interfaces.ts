@@ -16,6 +16,7 @@ export interface IChatLibraryService {
   setTags(conversationId: string, tagIds: string[]): void;
 }
 import type {
+  AgentPrompt,
   UpdateCheckResult,
   ConversationTitleSource,
   UsageCostRow,
@@ -106,6 +107,8 @@ export interface ISettingsService {
 }
 
 export interface IAgentService {
+  listPrompts(): Promise<AgentPrompt[]>;
+  savePrompt(filename: string, content: string, expected: string): Promise<void>;
   loadAll(): Promise<Agent[]>;
   load(name: AgentName): Promise<Agent>;
 

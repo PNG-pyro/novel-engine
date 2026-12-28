@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { MessageList } from './MessageList';
 import { useChatStore } from '../../stores/chatStore';
@@ -7,23 +7,6 @@ import { resetStoresBeforeEach } from '../../../test/resetStores';
 import { makeConversation, makeMessage } from '../../../test/novelEngineMock';
 
 resetStoresBeforeEach(useChatStore);
-
-beforeAll(() => {
-  // jsdom gaps used by the auto-scroll machinery
-  if (!Element.prototype.scrollIntoView) {
-    Element.prototype.scrollIntoView = () => undefined;
-  }
-  if (typeof IntersectionObserver === 'undefined') {
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        observe(): void {}
-        unobserve(): void {}
-        disconnect(): void {}
-      },
-    );
-  }
-});
 
 afterEach(() => {
   useChatStore.getState().destroyStreamListener();
@@ -168,55 +151,74 @@ describe('MessageList', () => {
     expect(screen.queryByRole('button', { name: /try again/i })).toBeNull();
   });
 
-  it('jumps to the bottom when the writer sends a message, even if they had scrolled up', () => {
-    const observers: IntersectionObserverCallback[] = [];
-    vi.stubGlobal('IntersectionObserver', class {
-      constructor(cb: IntersectionObserverCallback) { observers.push(cb); }
-      observe(): void {}
-      unobserve(): void {}
-      disconnect(): void {}
+  function setupScroll() {
+    const user = makeMessage({ id: 'm1', role: 'user', content: 'Ask' });
+    const answer = makeMessage({ id: 'm2', role: 'assistant', content: 'Reply' });
+    const view = renderApp(<MessageList />, { stores: [[useChatStore, { messages: [user] }]] });
+    const list = view.container.firstElementChild as HTMLDivElement;
+    Object.defineProperty(list, 'clientHeight', { value: 400 });
+    Object.defineProperty(list, 'scrollHeight', { configurable: true, value: 1000 });
+    list.scrollTop = 600;
+    // The chat starts 80px below the window top. The reply starts after 1000px of history.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const bubble = this.matches('[data-live-reply], [data-saved-reply]');
+      return { top: 80 + (bubble ? 1000 - list.scrollTop : 0) } as DOMRect;
     });
-    try {
-      renderApp(<MessageList />, {
-        stores: [[useChatStore, { messages: [
-          makeMessage({ id: 'm1', role: 'user', content: 'Ask' }),
-          makeMessage({ id: 'm2', role: 'assistant', content: 'A long answer' }),
-        ] }]],
-      });
-      const container = document.querySelector('.overflow-y-auto') as HTMLDivElement;
-      Object.defineProperty(container, 'scrollHeight', { configurable: true, value: 5000 });
-      container.scrollTop = 1200;
-      // The writer scrolled up to read; the bottom is out of view.
-      act(() => observers.forEach((cb) => cb([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver)));
+    const finish = () => act(() => useChatStore.setState({ messages: [user, answer], isStreaming: false }));
+    return { list, finish };
+  }
 
-      act(() => useChatStore.setState((s) => ({ messages: [...s.messages, makeMessage({ id: 'temp-3', role: 'user', content: 'A long new message' })] })));
-      expect(container.scrollTop).toBe(5000);
-    } finally {
-      vi.unstubAllGlobals();
-    }
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
-  it('leaves the reader where they are when a reply lands while they are scrolled up', () => {
-    const observers: IntersectionObserverCallback[] = [];
-    vi.stubGlobal('IntersectionObserver', class {
-      constructor(cb: IntersectionObserverCallback) { observers.push(cb); }
-      observe(): void {}
-      unobserve(): void {}
-      disconnect(): void {}
+  it('follows a short stream only until its first line reaches the top, including on completion', () => {
+    let resize!: () => void;
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(cb: () => void) { resize = cb; }
+      observe() {}
+      disconnect() {}
     });
-    try {
-      renderApp(<MessageList />, {
-        stores: [[useChatStore, { messages: [makeMessage({ id: 'm1', role: 'user', content: 'Ask' })] }]],
-      });
-      const container = document.querySelector('.overflow-y-auto') as HTMLDivElement;
-      Object.defineProperty(container, 'scrollHeight', { configurable: true, value: 5000 });
-      container.scrollTop = 1200;
-      act(() => observers.forEach((cb) => cb([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver)));
+    const { list, finish } = setupScroll();
+    Object.defineProperty(list, 'scrollHeight', { value: 1100 });
+    act(() => useChatStore.setState({ isStreaming: true, streamBuffer: 'Starting' }));
+    expect(list.scrollTop).toBe(700);
+    Object.defineProperty(list, 'scrollHeight', { value: 3000 });
+    resize();
+    expect(list.scrollTop).toBe(1000);
+    resize();
+    finish();
+    expect(list.scrollTop).toBe(1000);
+  });
 
-      act(() => useChatStore.setState((s) => ({ messages: [...s.messages, makeMessage({ id: 'm2', role: 'assistant', content: 'Reply' })] })));
-      expect(container.scrollTop).toBe(1200);
-    } finally {
-      vi.unstubAllGlobals();
-    }
+  it('stops at the start of a long reply delivered all at once', () => {
+    const { list, finish } = setupScroll();
+    Object.defineProperty(list, 'scrollHeight', { value: 5000 });
+    finish();
+    expect(list.scrollTop).toBe(1000);
+  });
+
+  it('preserves manual scrolling into a stream when the saved reply replaces it', () => {
+    const { list, finish } = setupScroll();
+    Object.defineProperty(list, 'scrollHeight', { value: 5000 });
+    act(() => useChatStore.setState({ isStreaming: true, streamBuffer: 'Starting' }));
+    list.scrollTop = 1700;
+    fireEvent.scroll(list);
+    finish();
+    expect(list.scrollTop).toBe(1700);
+  });
+
+  it('leaves older messages in view until the writer sends another message', () => {
+    const { list, finish } = setupScroll();
+    list.scrollTop = 100;
+    fireEvent.scroll(list);
+    Object.defineProperty(list, 'scrollHeight', { value: 5000 });
+    finish();
+    expect(list.scrollTop).toBe(100);
+    act(() => useChatStore.setState(s => ({
+      messages: [...s.messages, makeMessage({ id: 'temp-3', role: 'user', content: 'Next' })],
+    })));
+    expect(list.scrollTop).toBe(5000);
   });
 });

@@ -132,3 +132,33 @@ describe('loadRaw', () => {
     await expect(service.loadRaw('NOPE.md')).rejects.toThrow(/NOPE\.md/);
   });
 });
+
+describe('prompt editing', () => {
+  it('edits only installed copies and refreshes cached and composite instructions', async () => {
+    const bundled = await makeTempDir();
+    await writeFile(join(bundled, 'SPARK.md'), 'original');
+    await writeFile(join(bundled, 'VERITY-LEGACY.md'), 'legacy');
+    await writeAgentFile('SPARK.md', 'existing customization');
+    const service = new AgentService(agentsDir, bundled);
+    expect((await service.load('Spark')).systemPrompt).toBe('existing customization');
+    const prompts = await service.listPrompts();
+    expect(prompts).toEqual([{ filename: 'SPARK.md', bundled: 'original', content: 'existing customization' }]);
+    await service.savePrompt('SPARK.md', 'updated', prompts[0].content);
+    expect((await service.load('Spark')).systemPrompt).toBe('updated');
+    expect(await service.loadComposite('SPARK.md', [])).toBe('updated');
+    expect((await service.listPrompts())[0].bundled).toBe('original');
+    await service.savePrompt('SPARK.md', prompts[0].bundled, 'updated');
+    expect((await new AgentService(agentsDir).load('Spark')).systemPrompt).toBe('original');
+  });
+
+  it('rejects unknown paths, blank edits and stale saves', async () => {
+    const bundled = await makeTempDir();
+    await writeFile(join(bundled, 'SPARK.md'), 'original');
+    await writeAgentFile('SPARK.md', 'external change');
+    const service = new AgentService(agentsDir, bundled);
+    await expect(service.savePrompt('../SPARK.md', 'edit', 'original')).rejects.toThrow('Unknown');
+    await expect(service.savePrompt('SPARK.md', '  ', 'external change')).rejects.toThrow('empty');
+    await expect(service.savePrompt('SPARK.md', 'edit', 'original')).rejects.toThrow('changed on disk');
+    expect(await service.loadRaw('SPARK.md')).toBe('external change');
+  });
+});
