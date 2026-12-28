@@ -4,6 +4,9 @@
 /* Enable class-based dark mode (toggle via .dark on <html>) */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Inherited text uses the same scalable base as explicit text utilities. */
+body { font-size: 1rem; }
+
 /* ============ Streamlined Workspace design tokens ============ */
 /* Dark values match design/ui-redesign/mockups/streamlined-workspace/index.html */
 :root {
@@ -34,6 +37,7 @@
   --color-ne-brass: var(--ne-brass); --color-ne-brass-hi: var(--ne-brass-hi); --color-ne-brass-dim: var(--ne-brass-dim);
   --color-ne-spark: var(--ne-spark); --color-ne-verity: var(--ne-verity); --color-ne-ghostlight: var(--ne-ghostlight);
   --color-ne-lumen: var(--ne-lumen); --color-ne-sable: var(--ne-sable); --color-ne-forge: var(--ne-forge); --color-ne-quill: var(--ne-quill);
+  --font-ne-reading: var(--ne-reading-font, var(--ne-serif));
   --font-ne-serif: var(--ne-serif); --font-ne-ui: var(--ne-ui); --font-ne-mono: var(--ne-mono);
 }
 

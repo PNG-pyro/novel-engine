@@ -725,3 +725,7 @@ AppSettings has optional syncFolder, syncAuthor and syncStatus fields. IDatabase
 ### Appearance preferences
 
 `AppSettings.themeColors` optionally stores separate `dark` and `light` palettes. Each can override `primary` (background) and `secondary` (accent) with six-digit hex colors. The existing `theme` setting still selects dark, light or system.
+
+`AppSettings.textSizePt` stores an optional base text size in whole points from 8 through 18. Missing or invalid values use 12 pt.
+
+`AppSettings.readingFont` holds an optional reading font ID or a local family name prefixed with `local:`. The default is Fraunces.

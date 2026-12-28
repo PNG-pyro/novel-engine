@@ -441,6 +441,10 @@ Configure the **extended thinking** token budget:
 
 ### Theme
 
+Use **Settings → Appearance → Text size** to choose a base size from 8 to 18 pt. Select **12 pt (default)** to restore the original size. Headings, labels, chat and manuscript text scale together across themes. This setting only affects the app display and leaves exports unchanged.
+
+Choose **Reading font** to preview a typeface and use it for Reader and formatted editing in Manuscript and Workspace. Where available, **Show installed fonts** adds local font families to the list. Choose **Fraunces (default)** to restore the original. RAW text and exports stay unchanged.
+
 In **Settings → Appearance**, choose **Light**, **Dark**, or **Auto (System)**. Auto follows the operating system and uses the colors you saved for each mode.
 
 Click a **Primary** circle to change the background or **Secondary** to change the accent. Adjust hue, saturation and value or enter a six-digit hex color. Review the sample and choose **Apply color**. **Reset** restores the original colors for that row only.

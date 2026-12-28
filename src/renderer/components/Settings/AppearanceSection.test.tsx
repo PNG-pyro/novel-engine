@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { act, fireEvent, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react';
 import type { AppSettings } from '@domain/types';
 import { useTheme } from '../../hooks/useTheme';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -64,4 +64,58 @@ it('applies both palettes on system changes and removes overrides in fixed modes
   expect(root.classList.contains('dark')).toBe(true);
   expect(root.style.getPropertyValue('--ne-bg0')).toBe('');
   expect(root.style.getPropertyValue('--ne-ink')).toBe('');
+});
+
+it('saves the base text size immediately and keeps it across theme changes', async () => {
+  let settings = makeAppSettings({ theme: 'dark' });
+  const update = vi.fn(async (patch: Partial<AppSettings>) => { settings = { ...settings, ...patch }; });
+  renderApp(<AppearanceSection />, {
+    stores: [[useSettingsStore, { settings }]],
+    bridge: { settings: { update, load: vi.fn(async () => settings) } },
+  });
+  renderHook(useTheme);
+  const size = screen.getByRole('combobox', { name: 'Text size' });
+  const scale = () => document.documentElement.style.getPropertyValue('--ne-text-scale');
+  expect(size).toHaveValue('12');
+  expect(scale()).toBe('1');
+  expect(within(size).getAllByRole('option')).toHaveLength(11);
+  fireEvent.change(size, { target: { value: '18' } });
+  await waitFor(() => expect(scale()).toBe('1.5'));
+  expect(update).toHaveBeenCalledWith({ textSizePt: 18 });
+  fireEvent.click(screen.getByRole('radio', { name: 'Light' }));
+  await waitFor(() => expect(document.documentElement.style.colorScheme).toBe('light'));
+  expect(scale()).toBe('1.5');
+  fireEvent.change(size, { target: { value: '8' } });
+  await waitFor(() => expect(Number(scale())).toBeCloseTo(8 / 12));
+  fireEvent.change(size, { target: { value: '12' } });
+  await waitFor(() => expect(scale()).toBe('1'));
+});
+
+it('previews and saves reading fonts, including installed families requested by the user', async () => {
+  let settings = makeAppSettings({ theme: 'light', textSizePt: 14 });
+  const update = vi.fn(async (patch: Partial<AppSettings>) => { settings = { ...settings, ...patch }; });
+  const list = vi.fn(async () => [{ family: 'Noto Serif' }, { family: 'Noto Serif' }]);
+  vi.stubGlobal('queryLocalFonts', list);
+  const view = renderApp(<AppearanceSection />, {
+    stores: [[useSettingsStore, { settings }]],
+    bridge: { settings: { update, load: vi.fn(async () => settings) } },
+  });
+  renderHook(useTheme);
+  const picker = screen.getByRole('combobox', { name: 'Reading font' });
+  const font = () => document.documentElement.style.getPropertyValue('--ne-reading-font');
+  expect(picker).toHaveValue('fraunces');
+  expect(list).not.toHaveBeenCalled();
+  fireEvent.change(picker, { target: { value: 'inter' } });
+  await waitFor(() => expect(font()).toBe('var(--ne-ui)'));
+  expect(screen.getByText(/The rain had stopped/).style.fontFamily).toBe('var(--ne-ui)');
+  fireEvent.click(screen.getByRole('button', { name: 'Show installed fonts' }));
+  await screen.findByRole('option', { name: 'Noto Serif' });
+  fireEvent.change(picker, { target: { value: 'local:Noto Serif' } });
+  await waitFor(() => expect(font()).toBe('"Noto Serif", var(--ne-serif)'));
+  expect(update).toHaveBeenLastCalledWith({ readingFont: 'local:Noto Serif' });
+  expect(settings.textSizePt).toBe(14);
+  view.unmount();
+  renderApp(<AppearanceSection />, { stores: [[useSettingsStore, { settings }]] });
+  expect(screen.getByRole('combobox', { name: 'Reading font' })).toHaveValue('local:Noto Serif');
+  expect(list).toHaveBeenCalledTimes(1);
 });

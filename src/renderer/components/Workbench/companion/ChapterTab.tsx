@@ -10,7 +10,8 @@ import { Icon } from '../../common/Icon';
 import { ProseViewer, useBookFile } from '../../common/ProseViewer';
 import { VersionHistoryModal } from '../../common/VersionHistoryModal';
 import { BookFileEditor, type BookFileEditorHandle } from '../../Editor/BookFileEditor';
-import { captureScrollAnchor, restoreScrollAnchor } from '../../../util/scrollAnchor';
+import { useChapterModeScroll } from '../../../hooks/useChapterModeScroll';
+import { captureScrollAnchor } from '../../../util/scrollAnchor';
 import { caretInside, readSelectedPassage, showHeldHighlight } from '../../../util/selectedPassage';
 import { useChapterSelectionStore } from '../../../stores/chapterSelectionStore';
 import { UnsavedTextBanner } from '../../Manuscript/UnsavedTextBanner';
@@ -63,6 +64,7 @@ export function ChapterTab(): React.ReactElement {
   const editorRef = useRef<BookFileEditorHandle | null>(null);
   /** The area that shows the Reader, Editor or RAW (for keeping your place across a switch). */
   const viewRef = useRef<HTMLDivElement | null>(null);
+  const queueScroll = useChapterModeScroll(viewRef, `${activeSlug}:${selected}`, mode);
   const [bookSearch, setBookSearch] = useState<string | null>(null);
   const find = useChapterFind({
     viewRef,
@@ -143,8 +145,8 @@ export function ChapterTab(): React.ReactElement {
     const place = captureScrollAnchor(viewRef.current);
     if (mode !== 'reader' && next !== 'reader') await editorRef.current?.prepareModeSwitch();
     if (mode !== 'reader' && next === 'reader') await editorRef.current?.hideRibbon();
+    queueScroll(next, place);
     setMode(next);
-    restoreScrollAnchor(() => viewRef.current, place);
   };
 
   /**
@@ -324,8 +326,8 @@ export function ChapterTab(): React.ReactElement {
           onClose={() => {
             // The ribbon has already slid away (in the editor); keep the place.
             const place = captureScrollAnchor(viewRef.current);
+            queueScroll('reader', place);
             setMode('reader');
-            restoreScrollAnchor(() => viewRef.current, place);
           }}
         />
       ) : (

@@ -628,7 +628,7 @@ In `src/renderer/components/Manuscript/ManuscriptView.tsx`, `ReaderProse` uses `
 
 ### Chapter scroll positions
 
-`common/ChapterScrollButtons.tsx` provides top and bottom controls in Manuscript and the Workspace Chapter tab. Each mounted pane records offsets by book, file and mode in memory. A chapter change mounts a fresh Reader scroll container. Restoration waits for prose or the RAW textarea and accounts for the editor ribbon. Switching modes within a chapter still uses paragraph anchors. Full book uses the same controls without recording offsets against individual chapters.
+`common/ChapterScrollButtons.tsx` provides top and bottom controls in Manuscript and the Workspace Chapter tab. Each mounted pane records offsets by book, file and mode in memory. A chapter change mounts a fresh Reader scroll container. Restoration waits for prose or the RAW textarea and accounts for the editor ribbon. `hooks/useChapterModeScroll.ts` waits for the destination mode to mount before restoring the visible paragraph and fraction. Changing files or modes cancels pending retries. Full book uses the same controls without recording offsets against individual chapters.
 
 ### Library ordering
 
@@ -637,3 +637,15 @@ In `src/renderer/components/Manuscript/ManuscriptView.tsx`, `ReaderProse` uses `
 ### Custom appearance
 
 `Settings/AppearanceSection.tsx` previews edits with `ColorPicker.tsx` before saving through the settings store. `util/themeColors.ts` derives surface, text, line and accent CSS properties. `useTheme.ts` applies them to the document root when the palette or active mode changes. Auto listens for system changes. Removing an override restores the stylesheet defaults.
+
+### Text size
+
+`AppearanceSection` saves the base text size through the settings store. `useTheme` sets `--ne-text-scale` independently of the active palette. The renderer PostCSS step in `vite.renderer.config.mts` scales fixed pixel and rem font sizes and Tailwind text variables. Relative em sizes inherit scaling. The root rem unit and export styles remain unchanged.
+
+### Reading font
+
+`Settings/ReadingFontPicker.tsx` previews the choices in `util/readingFont.ts` and requests local font names only on demand. `useTheme` sets `--ne-reading-font`, consumed by the shared prose styles in `ProseViewer` and `WysiwygEditor`. An unavailable local font falls back to the existing serif stack.
+
+### Restoring a book page on startup
+
+After onboarding, `SessionLayout` in `App.tsx` waits for `bookStore.loadBooks({ restoreSession: true })` before mounting Workspace, Manuscript, Exports or Query Manager. The stored active slug must match a book on the shelf. If the pointer is empty, `util/shelfOrder.ts` supplies the most recently opened slug. Recovery updates the main process without navigating to Workspace. An unavailable book sends the writer to Library and clears the saved page payload. `hasLoadedBooks` prevents a second Library scan even when the shelf is empty.

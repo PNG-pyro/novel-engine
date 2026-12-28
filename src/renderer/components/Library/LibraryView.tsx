@@ -1,3 +1,4 @@
+import { readShelfOrder, SHELF_KEY } from '../../util/shelfOrder';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BookSummary } from '@domain/types';
 import { useBookStore } from '../../stores/bookStore';
@@ -334,21 +335,6 @@ function RecentLine(): React.ReactElement | null {
 
 // ─── Main view ───────────────────────────────────────────────────────────────
 
-const SHELF_KEY = 'novel-engine:library-order';
-type ShelfOrder = { sort: 'recent' | 'title'; recent: string[] };
-
-function readShelfOrder(): ShelfOrder {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SHELF_KEY) ?? 'null');
-    if (Array.isArray(saved?.recent) && saved.recent.every((slug: unknown) => typeof slug === 'string')) {
-      return { sort: saved.sort === 'title' ? 'title' : 'recent', recent: saved.recent };
-    }
-  } catch {
-    // Missing or unavailable storage leaves the shelf usable for this session.
-  }
-  return { sort: 'recent', recent: [] };
-}
-
 export function LibraryView(): React.ReactElement {
   const {
     books,
@@ -398,9 +384,9 @@ export function LibraryView(): React.ReactElement {
   const [coverTimestamp, setCoverTimestamp] = useState(Date.now());
 
   useEffect(() => {
-    loadBooks();
-    loadSeries();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // A restored book page already loaded the shelf before mounting the layout.
+    if (!useBookStore.getState().hasLoadedBooks) void loadBooks();
+  }, [loadBooks]);
 
   useEffect(() => {
     loadSeries();

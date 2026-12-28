@@ -434,6 +434,9 @@ export type AppSettings = {
   enableNotifications: boolean; // OS notifications when agent calls complete
   checkForUpdates: boolean; // ask GitHub for a newer release when the app starts
   theme: 'light' | 'dark' | 'system';
+  /** Base text size in points for the desktop interface only. */
+  textSizePt?: number;
+  readingFont?: string;
   themeColors?: Partial<Record<'dark' | 'light', Partial<Record<'primary' | 'secondary', string>>>>;
   initialized: boolean;    // false until onboarding is complete
   authorName: string;      // display name for book covers

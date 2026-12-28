@@ -11,7 +11,8 @@ import { useViewStore } from '../../stores/viewStore';
 import { useOpenEditorStore } from '../../stores/openEditorStore';
 import { useChapterDeepDive } from '../../hooks/useChapterDeepDive';
 import { BookFileEditor, type BookFileEditorHandle } from '../Editor/BookFileEditor';
-import { captureScrollAnchor, restoreScrollAnchor } from '../../util/scrollAnchor';
+import { useChapterModeScroll } from '../../hooks/useChapterModeScroll';
+import { captureScrollAnchor } from '../../util/scrollAnchor';
 import { caretInside, readSelectedPassage } from '../../util/selectedPassage';
 import { useChapterSelectionStore } from '../../stores/chapterSelectionStore';
 import { useWorkspaceStore } from '../../stores/workspaceStore';
@@ -273,6 +274,7 @@ export function ManuscriptView(): React.ReactElement {
   const editorRef = useRef<BookFileEditorHandle | null>(null);
   /** The area that shows the Reader, Editor or RAW (for keeping your place across a switch). */
   const viewRef = useRef<HTMLDivElement | null>(null);
+  const queueScroll = useChapterModeScroll(viewRef, `${activeSlug}:${editorPath}`, mode);
 
   /** The open file was moved/renamed (follow it) or archived (close the editor). */
   const handleEditorPathChange = useCallback((next: string | null) => {
@@ -312,8 +314,8 @@ export function ManuscriptView(): React.ReactElement {
     const place = captureScrollAnchor(viewRef.current);
     if (editing && next !== 'reader') await editorRef.current?.prepareModeSwitch();
     if (editing && next === 'reader') await editorRef.current?.hideRibbon();
+    queueScroll(next, place);
     setMode(next);
-    restoreScrollAnchor(() => viewRef.current, place);
   };
 
   // ── Ask in Workspace: talk about a selected passage beside the chat ───────
@@ -605,8 +607,8 @@ export function ManuscriptView(): React.ReactElement {
                   return;
                 }
                 const place = captureScrollAnchor(viewRef.current);
+                queueScroll('reader', place);
                 setMode('reader');
-                restoreScrollAnchor(() => viewRef.current, place);
               }}
             />
           ) : (

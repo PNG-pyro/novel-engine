@@ -4,7 +4,7 @@ import { useFileChangeStore } from '../../stores/fileChangeStore';
 
 /** Literary typeset styling per the streamlined-workspace mock. */
 export const PROSE_CLASS = [
-  'mx-auto font-ne-serif text-[16.5px] leading-[1.78] text-ne-ink',
+  'mx-auto font-ne-reading text-[16.5px] leading-[1.78] text-ne-ink',
   '[&_p]:mb-4 [&_p]:indent-[1.4em] [&_p:first-of-type]:indent-0',
   '[&_h1]:mb-5 [&_h1]:text-[26px] [&_h1]:font-medium [&_h1]:leading-snug',
   '[&_h2]:mb-3 [&_h2]:mt-8 [&_h2]:font-ne-ui [&_h2]:text-[13px] [&_h2]:font-semibold [&_h2]:uppercase [&_h2]:tracking-[0.1em] [&_h2]:text-ne-ink-dim',

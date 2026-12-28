@@ -1,9 +1,38 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { useBookStore } from './stores/bookStore';
+import { useViewStore } from './stores/viewStore';
 import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary';
 import { AppLayout } from './components/Layout/AppLayout';
 import { OnboardingWizard } from './components/Onboarding/OnboardingWizard';
 import { useSettingsStore } from './stores/settingsStore';
 import { useTheme } from './hooks/useTheme';
+
+/** Restore book-specific routes before their components consume deep links. */
+function SessionLayout(): React.ReactElement {
+  const [ready, setReady] = useState(() =>
+    !['workspace', 'manuscript', 'exports', 'query-manager'].includes(useViewStore.getState().currentView),
+  );
+
+  useEffect(() => {
+    if (ready) return;
+    let cancelled = false;
+    void useBookStore.getState().loadBooks({ restoreSession: true }).then(() => {
+      if (cancelled) return;
+      if (!useBookStore.getState().activeSlug) useViewStore.getState().navigate('library');
+      setReady(true);
+    });
+    return () => { cancelled = true; };
+  }, [ready]);
+
+  if (!ready) {
+    return (
+      <div role="status" className="flex h-screen items-center justify-center bg-ne-bg0 text-sm text-ne-ink-dim">
+        Opening your book…
+      </div>
+    );
+  }
+  return <AppLayout />;
+}
 
 function AppContent(): React.ReactElement {
   const { settings, load } = useSettingsStore();
@@ -25,7 +54,7 @@ function AppContent(): React.ReactElement {
     return <OnboardingWizard />;
   }
 
-  return <AppLayout />;
+  return <SessionLayout />;
 }
 
 export function App(): React.ReactElement {

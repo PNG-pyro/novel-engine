@@ -156,12 +156,13 @@ export function applyScrollAnchor(view: HTMLElement | null, anchor: ScrollAnchor
  * be loading): retried every ~16 ms for up to ~2 seconds. Timers rather than
  * animation frames, which pause while the window is hidden or covered.
  */
-export function restoreScrollAnchor(getView: () => HTMLElement | null, anchor: ScrollAnchor | null): void {
+export function restoreScrollAnchor(getView: () => HTMLElement | null, anchor: ScrollAnchor | null): (() => void) | undefined {
   if (!anchor) return;
   let tries = 0;
   const attempt = (): void => {
     if (applyScrollAnchor(getView(), anchor) || ++tries > 120) return;
-    setTimeout(attempt, 16);
+    timer = setTimeout(attempt, 16);
   };
-  setTimeout(attempt, 0);
+  let timer = setTimeout(attempt, 0);
+  return () => clearTimeout(timer);
 }

@@ -1,6 +1,14 @@
+import { readingFamily } from '../util/readingFont';
 import { themeTokens } from '../util/themeColors';
 import { useEffect } from 'react';
 import { useSettingsStore } from '../stores/settingsStore';
+
+export const DEFAULT_TEXT_SIZE = 12;
+export const TEXT_SIZES = Array.from({ length: 11 }, (_, index) => index + 8);
+
+export function textSizePt(size?: number): number {
+  return size !== undefined && TEXT_SIZES.includes(size) ? size : DEFAULT_TEXT_SIZE;
+}
 
 /**
  * Applies the current theme to the document root element.
@@ -8,6 +16,16 @@ import { useSettingsStore } from '../stores/settingsStore';
  * When set to 'system', listens for OS-level theme changes via matchMedia.
  */
 export function useTheme(): void {
+  const font = useSettingsStore(s => s.settings?.readingFont);
+  useEffect(() => {
+    document.documentElement.style.setProperty('--ne-reading-font', readingFamily(font));
+  }, [font]);
+
+  const size = useSettingsStore((s) => textSizePt(s.settings?.textSizePt));
+  useEffect(() => {
+    document.documentElement.style.setProperty('--ne-text-scale', String(size / DEFAULT_TEXT_SIZE));
+  }, [size]);
+
   const theme = useSettingsStore((s) => s.settings?.theme ?? 'dark');
   const colors = useSettingsStore((s) => s.settings?.themeColors);
 

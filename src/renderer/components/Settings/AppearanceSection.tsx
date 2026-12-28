@@ -1,6 +1,8 @@
+import { ReadingFontPicker } from './ReadingFontPicker';
 import { useState } from 'react';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { contrast, palette, themeTokens, type Mode, type Slot } from '../../util/themeColors';
+import { DEFAULT_TEXT_SIZE, TEXT_SIZES, textSizePt } from '../../hooks/useTheme';
 import { ColorPicker } from './ColorPicker';
 
 const modes = [
@@ -44,6 +46,20 @@ export function AppearanceSection() {
   return (
     <section className="space-y-3 text-ne-ink">
       <h3 className="text-lg font-semibold">Appearance</h3>
+      <label className="flex items-center justify-between gap-3 rounded-xl border border-ne-line bg-ne-bg1 px-4 py-3 text-sm">
+        Text size
+        <select
+          className="rounded-md border border-ne-line bg-ne-bg2 px-3 py-1.5 text-ne-ink"
+          value={textSizePt(settings?.textSizePt)}
+          disabled={busy}
+          onChange={e => void update({ textSizePt: Number(e.target.value) })}
+        >
+          {TEXT_SIZES.map(size => (
+            <option key={size} value={size}>{size} pt{size === DEFAULT_TEXT_SIZE ? ' (default)' : ''}</option>
+          ))}
+        </select>
+      </label>
+      <ReadingFontPicker />
       <p className="text-sm text-ne-ink-dim">Primary sets the background. Secondary sets the accent for buttons and highlights.</p>
       <div className="divide-y divide-ne-line rounded-xl border border-ne-line bg-ne-bg1 px-4">
         {modes.map(({ value, label }) => (

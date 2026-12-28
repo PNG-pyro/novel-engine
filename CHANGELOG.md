@@ -2700,3 +2700,51 @@ Appearance now offers separate background and accent colors for Light and Dark. 
 
 ### Migration Notes
 Existing settings continue to use the original colors.
+
+## [2026-12-27] — Adjustable app text size
+
+### Summary
+
+Settings → Appearance now offers an 8–18 pt base text size across themes. The original size is 12 pt. Export formatting stays unchanged.
+
+### Changed
+- `src/domain/types.ts` — Added the optional textSizePt preference.
+- `src/renderer/components/Settings/AppearanceSection.tsx` and its tests — Added the selector and checked persistence across theme changes.
+- `src/renderer/hooks/useTheme.ts`, `src/renderer/styles/globals.css` and `vite.renderer.config.mts` — Scale interface and reading text.
+
+## [2026-12-27] — Choose a reading font
+
+### Summary
+
+Settings → Appearance now previews and saves a font for Reader and the formatted editor. RAW and exports keep their existing fonts.
+
+### Added
+- `src/renderer/components/Settings/ReadingFontPicker.tsx` — Offers preset fonts and optional installed font discovery.
+- `src/renderer/util/readingFont.ts` — Maps font choices to CSS font families with a fallback.
+
+### Changed
+- `src/domain/types.ts`, `AppearanceSection.tsx` and its tests — Store and verify the reading font preference.
+- `useTheme.ts`, `globals.css` and `ProseViewer.tsx` — Apply the reading font to shared prose.
+
+### Migration Notes
+None.
+
+## [2026-12-27] — Restore the active book before reopening its page
+
+### Summary
+
+Startup waits for the active book before opening a saved book page. If no active book was recorded, the app checks the most recent Library entry. Unavailable books return the writer to the Library.
+
+### Added
+- `src/renderer/util/shelfOrder.ts` — Shared reader for the saved Library order.
+
+### Fixed
+- `src/renderer/App.tsx` and `src/renderer/stores/bookStore.ts` — Restore the book before consuming saved chapter or file links.
+- `src/renderer/components/Library/LibraryView.tsx` — Reuse the startup shelf scan.
+- `src/renderer/App.test.tsx` — Cover delayed loading, recent history and missing books.
+
+## [2026-12-27] — Keep your place when returning from the editor
+
+### Fixed
+- Manuscript and the Workspace Chapter tab now wait for the new view to mount before restoring the reading position, including when closing the editor.
+- `useChapterModeScroll.ts` and `scrollAnchor.ts` cancel stale retries when switching chapters or modes. The Manuscript test covers a delayed chapter read.

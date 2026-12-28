@@ -115,7 +115,7 @@ src/
 │   └── index.ts                             # contextBridge: typed API for renderer
 │
 └── renderer/                                # LAYER 5: React UI
-    ├── App.tsx                              # Root component, onboarding gate
+    ├── App.tsx                              # Root component, onboarding and book restoration
     ├── main.tsx                             # React 18 createRoot entry
     ├── stores/
     │   ├── settingsStore.ts
@@ -142,7 +142,7 @@ src/
     │   ├── common/                          # Tooltip, GuidedTourOverlay, CollapsibleSidebar, ChapterScrollButtons
     │   ├── Layout/                          # AppLayout, Sidebar, TitleBar, ResizeHandle
     │   ├── Onboarding/                      # OnboardingWizard
-    │   ├── Settings/                        # SettingsView, AgentPromptsSection, AppearanceSection, ColorPicker
+    │   ├── Settings/                        # SettingsView, AgentPromptsSection, AppearanceSection, ColorPicker, ReadingFontPicker
     │   ├── Sidebar/                         # BookPanel, PipelineTracker, ImportChoiceModal, action buttons
     │   ├── Chat/                            # ChatView, MessageBubble, ThinkingBlock, ChatInput, useReplyScroll
     │   ├── Files/                           # FilesView (5-tab), FileBrowser, FileEditor

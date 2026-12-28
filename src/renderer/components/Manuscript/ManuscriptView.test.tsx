@@ -114,6 +114,28 @@ describe('ManuscriptView', () => {
     expect(screen.getByRole('menuitem', { name: 'Copy' })).toBeEnabled();
   });
 
+  it('returns to the current editor position after the reader reloads the chapter', async () => {
+    const { bridge } = renderView();
+    await screen.findByText('Opening prose.');
+    fireEvent.click(screen.getByRole('button', { name: 'Editor' }));
+    const editor = await screen.findByLabelText('Chapter editor');
+    const scroller = editor.closest<HTMLElement>('[data-scroll-root]')!;
+    scroller.scrollTop = 300;
+    editor.firstElementChild!.getBoundingClientRect = () =>
+      ({ top: -300, bottom: 300, height: 600 } as DOMRect);
+
+    let resolve!: (text: string) => void;
+    vi.mocked(bridge.files.read).mockImplementationOnce(() => new Promise<string>(done => { resolve = done; }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reader' }));
+    await waitFor(() => expect(resolve).toBeDefined());
+    await act(async () => resolve('Opening prose.'));
+    const paragraph = await screen.findByText('Opening prose.');
+    const reader = paragraph.closest<HTMLElement>('[data-scroll-root]')!;
+    Object.defineProperties(reader, { clientHeight: { value: 300 }, clientWidth: { value: 600 } });
+    paragraph.getBoundingClientRect = () => ({ top: 50, height: 800 } as DOMRect);
+    await waitFor(() => expect(reader.scrollTop).toBe(450));
+  });
+
   it('starts each chapter at the top and restores its own scroll position', async () => {
     const { bridge } = renderView();
     const first = (await screen.findByText('Opening prose.')).closest<HTMLElement>('[data-scroll-root]')!;

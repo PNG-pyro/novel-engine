@@ -1,3 +1,4 @@
+import { readShelfOrder } from '../util/shelfOrder';
 import { create } from 'zustand';
 import type { BookSummary } from '@domain/types';
 import { useChatStore } from './chatStore';
@@ -12,7 +13,8 @@ type BookState = {
   /** Chapters of the active book (slug + word count), refreshed with the word count. */
   chapters: { slug: string; wordCount: number }[];
   loading: boolean;
-  loadBooks: () => Promise<void>;
+  hasLoadedBooks: boolean;
+  loadBooks: (options?: { restoreSession?: boolean }) => Promise<void>;
   setActiveBook: (slug: string) => Promise<void>;
   createBook: (title: string) => Promise<string>;
   refreshWordCount: () => Promise<void>;
@@ -52,13 +54,25 @@ export const useBookStore = create<BookState>((set, get) => ({
   totalWordCount: 0,
   chapters: [],
   loading: false,
+  hasLoadedBooks: false,
 
-  loadBooks: async () => {
+  loadBooks: async ({ restoreSession = false } = {}) => {
     set({ loading: true });
     try {
       const books = await window.novelEngine.books.list();
-      const activeSlug = await window.novelEngine.books.getActiveSlug();
-      set({ books, activeSlug, loading: false });
+      let activeSlug = await window.novelEngine.books.getActiveSlug();
+      if (restoreSession) {
+        // Only recover a missing pointer. Never apply a saved file or chapter
+        // link to another book if the original has been archived or removed.
+        const candidate = activeSlug || readShelfOrder().recent[0];
+        const book = books.find(b => b.slug === candidate);
+        if (book && !activeSlug) {
+          // Notify the main-process watcher without setActiveBook's Workspace navigation.
+          await window.novelEngine.books.setActive(book.slug);
+        }
+        activeSlug = book?.slug ?? '';
+      }
+      set({ books, activeSlug, loading: false, hasLoadedBooks: true });
 
       // Refresh word count for the active book
       if (activeSlug) {

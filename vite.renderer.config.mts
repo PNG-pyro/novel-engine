@@ -7,7 +7,21 @@ export default defineConfig({
   plugins: [react()],
   css: {
     postcss: {
-      plugins: [tailwindcss()],
+      plugins: [
+        tailwindcss(),
+        {
+          // Scale both fixed-pixel labels and Tailwind text utilities without
+          // changing rem-based spacing. Relative em sizes already inherit it.
+          postcssPlugin: 'novel-engine-text-size',
+          OnceExit(root) {
+            root.walkDecls('font-size', decl => {
+              if (/^(?:[\d.]+(?:px|rem)|var\(--text-[\w-]+\))$/.test(decl.value)) {
+                decl.value = `calc(${decl.value} * var(--ne-text-scale, 1))`;
+              }
+            });
+          },
+        },
+      ],
     },
   },
   resolve: {
