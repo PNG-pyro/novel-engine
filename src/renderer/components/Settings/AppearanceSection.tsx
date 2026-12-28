@@ -1,3 +1,4 @@
+import { paletteShortcut, paletteShortcuts } from '../../util/paletteShortcut';
 import { ReadingFontPicker } from './ReadingFontPicker';
 import { useState } from 'react';
 import { useSettingsStore } from '../../stores/settingsStore';
@@ -60,6 +61,19 @@ export function AppearanceSection() {
         </select>
       </label>
       <ReadingFontPicker />
+      <label className="flex items-center justify-between gap-3 rounded-xl border border-ne-line bg-ne-bg1 px-4 py-3 text-sm">
+        Command palette shortcut
+        <select
+          className="rounded-md border border-ne-line bg-ne-bg2 px-3 py-1.5 text-ne-ink"
+          value={paletteShortcut(settings?.paletteShortcut)}
+          disabled={busy}
+          onChange={e => void update({ paletteShortcut: e.target.value as keyof typeof paletteShortcuts })}
+        >
+          {Object.entries(paletteShortcuts).map(([key, label]) => (
+            <option key={key} value={key}>{label}{key === 'k' ? ' (default)' : ''}</option>
+          ))}
+        </select>
+      </label>
       <p className="text-sm text-ne-ink-dim">Primary sets the background. Secondary sets the accent for buttons and highlights.</p>
       <div className="divide-y divide-ne-line rounded-xl border border-ne-line bg-ne-bg1 px-4">
         {modes.map(({ value, label }) => (

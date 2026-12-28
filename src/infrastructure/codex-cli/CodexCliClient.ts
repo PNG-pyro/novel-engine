@@ -1,3 +1,6 @@
+import { cliLaunch } from '../cliSandbox';
+import { permissionsFor } from '@domain/cliPermissions';
+import type { ISettingsService } from '@domain/interfaces';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { execFile } from 'node:child_process';
@@ -49,6 +52,7 @@ export class CodexCliClient implements IModelProvider {
   constructor(
     private booksDir: string,
     private db: IDatabaseService,
+    private settings?: Pick<ISettingsService, 'load'>,
   ) {}
 
   async isAvailable(): Promise<boolean> {
@@ -83,6 +87,7 @@ export class CodexCliClient implements IModelProvider {
   private async buildWorkspacePlan(params: {
     bookSlug?: string;
     workingDir?: string;
+    policy: ReturnType<typeof permissionsFor>;
   }): Promise<CodexWorkspacePlan> {
     const cwd = params.workingDir
       ? params.workingDir
@@ -94,6 +99,15 @@ export class CodexCliClient implements IModelProvider {
       throw new Error(`Codex CLI working directory does not exist: ${cwd}`);
     }
 
+    const { policy } = params;
+    if (policy.mode !== 'standard') {
+      // This parent exists only inside the private mount namespace. Bubblewrap
+      // independently enforces each read-only or hidden sibling.
+      const sharedWrites = policy.mode === 'isolated' && [policy.series, policy.profile, policy.others].includes('write');
+      const parent = path.dirname(this.booksDir);
+      const extraArgs = sharedWrites && cwd !== parent ? ['--add-dir', parent] : [];
+      return { cwd, argsCwd: cwd, extraArgs, mode: 'custom-working-dir' };
+    }
     const supportsAddDir = await this.supportsAddDir();
     const extraArgs: string[] = [];
 
@@ -260,9 +274,11 @@ export class CodexCliClient implements IModelProvider {
       params.onEvent(streamEvent);
     };
 
+    let policy;
     let workspacePlan: CodexWorkspacePlan;
     try {
-      workspacePlan = await this.buildWorkspacePlan({ bookSlug, workingDir });
+      policy = permissionsFor((await this.settings?.load())?.cliPermissions?.codex);
+      workspacePlan = await this.buildWorkspacePlan({ bookSlug, workingDir, policy });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       wrappedOnEvent({ type: 'error', message });
@@ -290,7 +306,7 @@ export class CodexCliClient implements IModelProvider {
         prompt,
         bookSlug,
         conversationId,
-        workspacePlan,
+        workspacePlan, policy,
         tracker,
         wrappedOnEvent,
         flushBatch,
@@ -322,6 +338,7 @@ export class CodexCliClient implements IModelProvider {
     bookSlug?: string;
     conversationId: string;
     workspacePlan: CodexWorkspacePlan;
+    policy: ReturnType<typeof permissionsFor>;
     tracker: StreamSessionTracker;
     wrappedOnEvent: (event: StreamEvent) => void;
     flushBatch: () => void;
@@ -389,7 +406,7 @@ export class CodexCliClient implements IModelProvider {
     const args = [
       'exec',
       '--json',
-      '--enable', 'standalone_web_search',
+      ...(options.policy.webSearch ? ['--enable', 'standalone_web_search'] : ['-c', 'web_search="disabled"']),
       '--model', model,
       '--sandbox', 'workspace-write',
       '--skip-git-repo-check',
@@ -405,10 +422,18 @@ export class CodexCliClient implements IModelProvider {
     );
 
     return new Promise<CodexAttemptOutcome>((resolve) => {
-      const child = spawn('codex', args, {
+      let launch;
+      try {
+        launch = cliLaunch({ cli: 'codex', books: this.booksDir, cwd: workspacePlan.cwd, args, policy: options.policy, outputDir });
+      } catch (error) {
+        cleanupOutputFile();
+        resolve({ kind: 'failure', message: String(error), retryable: false });
+        return;
+      }
+      const child = spawn(launch.command, launch.args, {
         stdio: ['pipe', 'pipe', 'pipe'],
-        env: { ...process.env },
-        cwd: workspacePlan.cwd,
+        env: launch.env,
+        cwd: launch.cwd,
       });
 
       if (conversationId) {
@@ -438,7 +463,7 @@ export class CodexCliClient implements IModelProvider {
 
       child.on('error', (err: NodeJS.ErrnoException) => {
         cleanup();
-        const message = err.code === 'ENOENT' ? CODEX_NOT_FOUND_MESSAGE : err.message;
+        const message = err.code === 'ENOENT' && options.policy.mode === 'standard' ? CODEX_NOT_FOUND_MESSAGE : err.message;
         settle({ kind: 'failure', message, retryable: false });
       });
 

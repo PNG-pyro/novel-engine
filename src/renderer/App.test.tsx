@@ -195,15 +195,33 @@ describe('App smoke', () => {
     expect(isHiddenView(screen.getByText('Your bookshelf'))).toBe(true);
   });
 
-  it('⌘K toggles the command palette and Escape closes it', async () => {
+  it('Ctrl+K toggles the command palette and Escape closes it', async () => {
     renderFullApp();
     await screen.findByText('Your bookshelf');
 
-    fireEvent.keyDown(window, { key: 'k', metaKey: true });
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
     expect(screen.getByPlaceholderText(/Jump to a phase/)).toBeInTheDocument();
     expect(usePaletteStore.getState().isOpen).toBe(true);
 
     fireEvent.keyDown(window, { key: 'Escape' });
+    expect(usePaletteStore.getState().isOpen).toBe(false);
+  });
+
+  it('uses the selected palette shortcut immediately and allows disabling it', async () => {
+    renderFullApp();
+    await screen.findByText('Your bookshelf');
+    const choose = (paletteShortcut: 'shiftP' | 'off') => act(() => {
+      useSettingsStore.setState(s => ({ settings: { ...s.settings!, paletteShortcut } }));
+    });
+    choose('shiftP');
+    expect(screen.getByRole('button', { name: 'Commands' })).toHaveAttribute('title', 'Open command palette (Ctrl+Shift+P)');
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    expect(usePaletteStore.getState().isOpen).toBe(false);
+    fireEvent.keyDown(window, { key: 'P', ctrlKey: true, shiftKey: true });
+    expect(usePaletteStore.getState().isOpen).toBe(true);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    choose('off');
+    fireEvent.keyDown(window, { key: 'P', ctrlKey: true, shiftKey: true });
     expect(usePaletteStore.getState().isOpen).toBe(false);
   });
 

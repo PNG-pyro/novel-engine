@@ -44,6 +44,7 @@ Key behavior:
 | File | Purpose |
 |------|---------|
 | `AgentService.ts` | Implements `IAgentService`. Reads .md files from disk, matches against AGENT_REGISTRY. |
+| `promptZip.ts` | Exports saved overrides as Markdown. Reads recognized, unique prompt files in memory, checks CRC and UTF-8, and limits archives to 16 MiB and decoded files to 8 MiB total. |
 | `index.ts` | Barrel export |
 
 Key behavior:
@@ -111,8 +112,8 @@ Key behavior:
 - Model discovery reads `~/.codex/models_cache.json` defensively, then falls back to built-in `gpt-5.3-codex`
 - Builds an explicit workspace plan before spawn: active-book `cwd` for book conversations, `booksDir` for root calls, or the caller-provided `workingDir`
 - Validates the planned working directory exists before spawning `codex`; missing paths emit an `error` stream event and abort launch
-- Spawns `codex exec --json --enable standalone_web_search --sandbox workspace-write --skip-git-repo-check --cd <workingDir> --output-last-message <tempFile>` and appends `--add-dir <booksDir>` only when `codex exec --help` reports support and the working directory is not already `booksDir`; the `--enable standalone_web_search` flag activates Codex's native `web_search` tool so Quill's Query Manager research flow works without configuration
-- Falls back to `-c 'sandbox_workspace_write.writable_roots=["<booksDir>"]'` for older Codex CLI installs without `--add-dir` (verified against codex-cli 0.27.0 via `codex debug seatbelt`), so the books root is always writable
+- In Standard mode with web search enabled, spawns `codex exec --json --enable standalone_web_search --sandbox workspace-write --skip-git-repo-check --cd <workingDir> --output-last-message <tempFile>` and appends `--add-dir <booksDir>` only when `codex exec --help` reports support and the working directory is not already `booksDir`; the `--enable standalone_web_search` flag activates Codex's native `web_search` tool so Quill's Query Manager research flow works without configuration
+- In Standard mode, falls back to `-c 'sandbox_workspace_write.writable_roots=["<booksDir>"]'` for older Codex CLI installs without `--add-dir` (verified against codex-cli 0.27.0 via `codex debug seatbelt`), so the books root is always writable
 - Reads the temporary `--output-last-message` file on clean close when JSON stdout contained no assistant text, emits that fallback as `textDelta`, then deletes the temp directory
 - Writes the assembled prompt to stdin; no shell interpolation or interactive login/setup commands
 - Parses JSONL in `--json` mode; non-JSON stdout is captured as bounded diagnostics instead of assistant text
@@ -323,7 +324,7 @@ claude --output-format stream-json \
 ```
 
 - Working directory set to book path (enables tool file operations)
-- `--allowedTools` set to `Read,Write,Edit,LS,WebSearch,Bash(mkdir:*),Bash(cat:*),Bash(mv:*),Bash(cp:*),Bash(ls:*),Bash(find:*),Bash(wc:*),Bash(rm:*),Bash(rmdir:*)` — includes `WebSearch` for all agents
+- `--allowedTools` preapproves scoped file operations and the configured tool groups. See CLI isolation below.
 - Process spawned via `child_process.spawn`
 
 ### Streaming Protocol
@@ -370,3 +371,11 @@ projectZip.ts writes novel-engine.json (version, entry inventory and history) an
 ### FolderSync
 
 The machine-local sync-state.json maps each book slug to a revision, filename and local content digest. Novel Engine Sync holds generation-numbered ZIPs and optional author JSON files with SHA-256 in their filenames. The importer checks the download and creates a local sync-backups copy before swapping folders inside a history replacement transaction. Remote snapshots and local backups have no automatic expiration.
+
+### CLI isolation
+
+`cliSandbox.ts` builds argument arrays for agent runs. Standard passes through to the provider. On Linux, Isolated and Strict start Bubblewrap with a private root, home, temporary files, PID namespace, selected read-only runtime paths and shared networking. The active workspace and optional siblings are individual mounts. Linked workspace roots are rejected. A Claude prompt file is mounted read only, and only the per-attempt Codex output directory is shared for fallback output. Codex retains workspace-write inside Bubblewrap. There is no retry outside isolation.
+
+The provider receives a small environment, its own API key variables if present, and a read-only credential file from the configured provider home if available. Hosts with keyring-based sign-in, token rotation, linked workspaces or nonstandard CLI installations may require additional integration. CLI detection uses ordinary version probes. The sandbox self-test suppresses credentials and checks disposable fixtures. Set `NE_TEST_BWRAP=1` with both CLIs, Bubblewrap and jq on PATH to run live tests, including nested Codex sandbox execution.
+
+`SettingsService` serializes updates and replaces the settings file atomically so concurrent detection results preserve permissions.

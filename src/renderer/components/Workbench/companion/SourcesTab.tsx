@@ -139,7 +139,7 @@ export function SourcesTab({ request }: { request: CompanionDocRequest | null })
             <p className="text-sm text-ne-ink-dim">{selectedDoc.label} — not created yet</p>
             <p className="mt-2 text-xs text-ne-ink-faint">
               {selectedDoc.path === 'source/voice-profile.md'
-                ? 'Set up your voice profile from the command palette (⌘K).'
+                ? 'Set up your voice profile using the Commands button.'
                 : `${selectedDoc.description}. It appears here once written.`}
             </p>
           </div>

@@ -729,3 +729,7 @@ AppSettings has optional syncFolder, syncAuthor and syncStatus fields. IDatabase
 `AppSettings.textSizePt` stores an optional base text size in whole points from 8 through 18. Missing or invalid values use 12 pt.
 
 `AppSettings.readingFont` holds an optional reading font ID or a local family name prefixed with `local:`. The default is Fraunces.
+
+`AppSettings.paletteShortcut` stores the command palette shortcut preset. Omitted values use the platform modifier plus K.
+
+`AppSettings.cliPermissions` stores independent Claude and Codex policies. `cliPermissions.ts` defines access levels, Standard defaults, validation and Claude command preapprovals. Strict keeps the current workspace access and ignores the shared paths without deleting the user's Isolated choices.

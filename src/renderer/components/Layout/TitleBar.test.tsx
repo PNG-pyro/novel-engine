@@ -68,7 +68,7 @@ describe('TitleBar word count', () => {
 describe('TitleBar command pill', () => {
   it('opens the command palette', () => {
     renderApp(<TitleBar />);
-    fireEvent.click(screen.getByRole('button', { name: /Search/ }));
+    fireEvent.click(screen.getByRole('button', { name: "Commands" }));
     expect(usePaletteStore.getState().isOpen).toBe(true);
   });
 });

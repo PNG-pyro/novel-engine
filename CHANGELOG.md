@@ -2748,3 +2748,47 @@ Startup waits for the active book before opening a saved book page. If no active
 ### Fixed
 - Manuscript and the Workspace Chapter tab now wait for the new view to mount before restoring the reading position, including when closing the editor.
 - `useChapterModeScroll.ts` and `scrollAnchor.ts` cancel stale retries when switching chapters or modes. The Manuscript test covers a delayed chapter read.
+
+## [2026-12-28] — Back up and share custom agent prompts
+
+### Summary
+
+Settings → Agents can export saved custom prompts and preview a ZIP before applying changes. A trust warning explains that prompts affect all books.
+
+### Added
+- `src/infrastructure/agents/promptZip.ts` and its tests cover ZIP transfer and filename validation.
+- `src/main/ipc/handlers.ts` and `src/preload/index.ts` provide native save and open dialogs for agent ZIPs.
+- `AgentPromptsSection.tsx`, `SettingsView.test.tsx` and the test bridge support review, cancellation and confirmed imports through the existing prompt save checks.
+
+## [2026-12-28] — Configurable command palette shortcut
+
+### Summary
+
+The title bar now shows a text-only Commands button with the current shortcut in its tooltip. Settings → Appearance offers platform-specific shortcuts and a Disabled option.
+
+### Added
+- `src/renderer/util/paletteShortcut.ts` — Shared shortcut labels and keyboard matching for the optional AppSettings preset.
+
+### Changed
+- `TitleBar.tsx`, `AppLayout.tsx` and `AppearanceSection.tsx` — Apply shortcut changes immediately and keep the button usable with keyboard activation disabled.
+- The welcome tour and Sources tab now refer to Commands. Renderer tests cover the button, shortcut changes and settings persistence.
+
+## [2026-12-28] — Make Help easier to recognize
+
+### Changed
+- `Icon.tsx`, `IconRail.tsx` and `paletteStore.ts` — Use a circled question mark for Help in the navigation rail and command palette. Brainstorming actions keep the light bulb.
+
+## [2026-12-28] — Optional Linux filesystem isolation for Claude and Codex
+
+### Summary
+
+Settings → Permissions controls each CLI independently. Standard preserves existing behavior. Isolated and Strict use Bubblewrap and stop on sandbox failure. A disposable test checks the selected access levels.
+
+### Added
+- `src/domain/cliPermissions.ts` — Provider policies, validation and Claude tool preapproval groups.
+- `src/infrastructure/cliSandbox.ts` and tests — Linux mount planning, CLI launches and a credential-free sandbox probe.
+- `src/renderer/components/Settings/PermissionsSection.tsx` — Folder choices, command controls, availability checks and restore defaults.
+
+### Changed
+- Both CLI clients, main composition root, settings IPC, preload and test bridge use saved policies. Settings updates are serialized and atomic.
+- `package.nix` and `flake.nix` supply Bubblewrap and jq. AppImage isolation uses host tools.

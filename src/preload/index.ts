@@ -77,6 +77,8 @@ const api = {
   // Settings
   settings: {
     load: (): Promise<AppSettings> => ipcRenderer.invoke('settings:load'),
+    sandboxStatus: (): Promise<{ linux: boolean; bwrap: boolean; jq: boolean }> => ipcRenderer.invoke('settings:sandboxStatus'),
+    testSandbox: (cli: 'claude' | 'codex'): Promise<void> => ipcRenderer.invoke('settings:testSandbox', cli),
     detectClaudeCli: (): Promise<boolean> => ipcRenderer.invoke('settings:detectClaudeCli'),
     detectCodexCli: (): Promise<boolean> => ipcRenderer.invoke('settings:detectCodexCli'),
     detectOllamaCli: (): Promise<boolean> => ipcRenderer.invoke('settings:detectOllamaCli'),
@@ -89,6 +91,8 @@ const api = {
 
   // Agents
   agents: {
+    exportPrompts: (): Promise<number | null> => ipcRenderer.invoke('agents:exportPrompts'),
+    previewImport: (): Promise<Pick<AgentPrompt, 'filename' | 'content'>[] | null> => ipcRenderer.invoke('agents:previewImport'),
     listPrompts: (): Promise<AgentPrompt[]> => ipcRenderer.invoke('agents:listPrompts'),
     savePrompt: (filename: string, content: string, expected: string): Promise<void> =>
       ipcRenderer.invoke('agents:savePrompt', filename, content, expected),

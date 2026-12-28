@@ -316,6 +316,25 @@ describe('Agents tab', () => {
     { filename: 'VERITY-DRAFT.md', content: 'Draft a chapter', bundled: 'Draft a chapter' },
   ];
 
+  it('previews changes, allows cancellation and imports only confirmed differences', async () => {
+    const savePrompt = vi.fn(async () => undefined);
+    const previewImport = vi.fn(async () => [{ filename: 'SPARK.md', content: 'New pitch' }, files[1]]);
+    const exportPrompts = vi.fn(async () => 1);
+    renderSettings({ bridge: { agents: { listPrompts: async () => files, savePrompt, previewImport, exportPrompts } } });
+    fireEvent.click(screen.getByRole('button', { name: /🤖 Agents/ }));
+    fireEvent.click(await screen.findByText('Export agents'));
+    expect(await screen.findByText('Exported 1 custom prompt.')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Import agents'));
+    expect(await screen.findByText(/Replaces custom prompt/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(savePrompt).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Import agents'));
+    fireEvent.click(await screen.findByText('Import 1 prompt'));
+    expect(await screen.findByText('Imported 1 prompt.')).toBeInTheDocument();
+    expect(savePrompt).toHaveBeenCalledExactlyOnceWith('SPARK.md', 'New pitch', 'My pitch prompt');
+    expect(screen.getByLabelText('Prompt text')).toHaveValue('New pitch');
+  });
+
   it('keeps drafts across selections and tabs and stages a restore until saved', async () => {
     const savePrompt = vi.fn(async () => undefined);
     const listPrompts = vi.fn(async () => files);
@@ -353,4 +372,27 @@ describe('Agents tab', () => {
     fireEvent.click(screen.getByText('Discard changes'));
     expect(editor).toHaveValue('My pitch prompt');
   });
+});
+
+it('keeps CLI permissions separate and tests the saved policy', async () => {
+  let settings = makeAppSettings();
+  const testSandbox = vi.fn(async () => undefined);
+  renderSettings({ bridge: { settings: {
+    testSandbox, load: async () => settings,
+    update: async patch => { settings = { ...settings, ...patch }; },
+  } } });
+  fireEvent.click(screen.getByText(/🔒 Permissions/));
+  await screen.findByText(/Bubblewrap found/);
+  fireEvent.change(screen.getByLabelText('Filesystem isolation'), { target: { value: 'isolated' } });
+  await screen.findByText('Test sandbox');
+  fireEvent.click(screen.getByLabelText('JSON processing (jq)'));
+  await waitFor(() => expect(screen.getByLabelText('JSON processing (jq)')).toBeChecked());
+  fireEvent.click(screen.getByText('Test sandbox'));
+  await screen.findByText(/Passed/);
+  expect(testSandbox).toHaveBeenCalledWith('claude');
+  fireEvent.click(screen.getByRole('button', { name: 'Codex' }));
+  expect(screen.getByLabelText('Filesystem isolation')).toHaveValue('standard');
+  fireEvent.change(screen.getByLabelText('Filesystem isolation'), { target: { value: 'strict' } });
+  expect(await screen.findByLabelText('Other books')).toBeDisabled();
+  expect(settings.cliPermissions?.claude?.jq).toBe(true);
 });

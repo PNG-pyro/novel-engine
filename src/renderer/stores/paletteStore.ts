@@ -120,7 +120,7 @@ const ACTION_ITEMS: PaletteItem[] = [
     id: 'action-help',
     group: 'Actions',
     label: 'Help — open helper',
-    icon: 'bulb',
+    icon: 'help',
     keywords: ['faq', 'question', 'assistant'],
     run: () => useHelperStore.getState().toggle(),
   },

@@ -25,6 +25,8 @@ For Home Manager, use the same package in `home.packages` with `inputs` availabl
 
 For development, `nix develop` supplies Node 22 and build tools. Run `npm ci`, then `npm test`. After changing dependencies, use `prefetch-npm-deps package-lock.json` to update `npmDepsHash` in `package.nix`. For a portable Linux build, run `npm run download-pandoc` and `npm run make`. Find the AppImage under `out/make/AppImage/`.
 
+The Linux Nix package includes Bubblewrap and jq. The AppImage uses the host’s `bwrap` and `jq` on PATH. They are optional in Standard mode. Use **Settings → Permissions → Test sandbox** to check isolation on your machine.
+
 ## Move a work in progress to another computer
 
 Save your edits and let active agents and revision runs finish. On **Your bookshelf**, open the book’s **⋯** menu and choose **Export project ZIP**. Copy the resulting file to the other computer. There, choose **Import → Novel Engine project ZIP** on the bookshelf. Use a build with project ZIP support on both computers.

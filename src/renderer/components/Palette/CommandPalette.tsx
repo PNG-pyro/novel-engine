@@ -7,8 +7,8 @@ function isEnabled(item: PaletteItem): boolean {
 }
 
 /**
- * Global ⌘K command palette — phases, chapters, and actions.
- * Opened via the palette store (TitleBar pill, ⌘K keybinding in AppLayout).
+ * Global command palette — phases, chapters, and actions.
+ * Opened via the palette store (TitleBar pill, configurable shortcut in AppLayout).
  */
 export function CommandPalette(): React.ReactElement | null {
   const isOpen = usePaletteStore((s) => s.isOpen);

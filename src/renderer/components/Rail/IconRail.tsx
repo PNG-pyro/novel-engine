@@ -102,7 +102,7 @@ function HelpRailButton(): React.ReactElement {
             : 'text-ne-ink-faint hover:bg-ne-bg2 hover:text-ne-ink-dim'
         }`}
       >
-        <Icon name="bulb" size={19} strokeWidth={1.6} />
+        <Icon name="help" size={19} strokeWidth={1.6} />
       </button>
     </Tooltip>
   );

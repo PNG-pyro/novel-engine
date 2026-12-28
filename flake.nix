@@ -13,7 +13,7 @@
 
       devShells = each (system: let pkgs = nixpkgs.legacyPackages.${system}; in {
         default = pkgs.mkShell {
-          packages = with pkgs; [ nodejs_22 python3 gnumake squashfsTools prefetch-npm-deps ];
+          packages = with pkgs; [ nodejs_22 bubblewrap jq python3 gnumake squashfsTools prefetch-npm-deps ];
         };
       });
     };

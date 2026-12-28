@@ -1,3 +1,5 @@
+import { sandboxStatus, testSandbox } from '@infra/cliSandbox';
+import { permissionsFor, type Cli } from '@domain/cliPermissions';
 import { ipcMain, BrowserWindow, clipboard, dialog, nativeTheme, shell } from 'electron';
 import type { IpcMainInvokeEvent } from 'electron';
 import { randomUUID } from 'node:crypto';
@@ -5,6 +7,7 @@ import * as fsPromises from 'node:fs/promises';
 import { createWriteStream } from 'node:fs';
 import * as path from 'node:path';
 import { prepareSyncFolder } from '@infra/folderSync';
+import { exportPromptZip, previewPromptZip } from '@infra/agents/promptZip';
 import { exportProject, importProject } from '@infra/projectZip';
 import { ZipArchive } from 'archiver';
 import { isTrustedAppUrl } from '../trustedUrl';
@@ -165,6 +168,11 @@ export function registerIpcHandlers(services: {
   // === Settings ===
 
   handle('settings:load', () => services.settings.load());
+  handle('settings:sandboxStatus', () => sandboxStatus());
+  handle('settings:testSandbox', async (_, cli: Cli) => {
+    if (cli !== 'claude' && cli !== 'codex') throw new Error('Unknown CLI');
+    return testSandbox(cli, permissionsFor((await services.settings.load()).cliPermissions?.[cli]));
+  });
 
   handle('settings:detectClaudeCli', () => services.settings.detectClaudeCli());
 
@@ -229,6 +237,25 @@ export function registerIpcHandlers(services: {
 
   // === Agents ===
 
+  const promptFilters = [{ name: 'Agent ZIP', extensions: ['zip'] }];
+  handle('agents:exportPrompts', async event => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) throw new Error('No window found');
+    const { canceled, filePath } = await dialog.showSaveDialog(win, {
+      title: 'Export custom agents', defaultPath: 'novel-engine-agents.zip', filters: promptFilters,
+    });
+    if (canceled || !filePath) return null;
+    return exportPromptZip(filePath, await services.agents.listPrompts());
+  });
+  handle('agents:previewImport', async event => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) throw new Error('No window found');
+    const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+      title: 'Import agents', properties: ['openFile'], filters: promptFilters,
+    });
+    if (canceled || !filePaths.length) return null;
+    return previewPromptZip(filePaths[0], await services.agents.listPrompts());
+  });
   handle('agents:listPrompts', () => services.agents.listPrompts());
   handle('agents:savePrompt', (_, filename: string, content: string, expected: string) =>
     services.agents.savePrompt(filename, content, expected));

@@ -37,7 +37,7 @@ const WELCOME_TOUR: TourStep[] = [
     id: 'welcome-rail',
     targetSelector: '[data-tour="rail"]',
     title: 'Navigation',
-    body: 'The rail switches between Library, Workspace, Manuscript, Exports, Statistics, and Settings. The status bar at the bottom shows live agent activity — and ⌘K opens the command palette from anywhere.',
+    body: 'The rail switches between Library, Workspace, Manuscript, Exports, Statistics, and Settings. The status bar at the bottom shows live agent activity — and the Commands button opens the command palette from anywhere.',
     placement: 'right',
   },
 ];

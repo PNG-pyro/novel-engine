@@ -112,3 +112,14 @@ describe('CLI detection', () => {
     expect(await service.detectClaudeCli()).toBe(false);
   });
 });
+
+it('keeps CLI permissions when a provider updates at the same time', async () => {
+  const { defaultPermissions } = await import('@domain/cliPermissions');
+  await Promise.all([
+    service.update({ cliPermissions: { claude: { ...defaultPermissions, mode: 'strict' } } }),
+    service.update({ hasCodexCli: true }),
+  ]);
+  const fresh = await new SettingsService(userDataDir).load();
+  expect(fresh.cliPermissions?.claude?.mode).toBe('strict');
+  expect(fresh.hasCodexCli).toBe(true);
+});

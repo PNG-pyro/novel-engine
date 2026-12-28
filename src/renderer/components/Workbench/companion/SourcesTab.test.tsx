@@ -71,7 +71,7 @@ describe('SourcesTab', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Voice Profile' }));
 
     expect(
-      screen.getByText('Set up your voice profile from the command palette (⌘K).'),
+      screen.getByText('Set up your voice profile using the Commands button.'),
     ).toBeInTheDocument();
   });
 

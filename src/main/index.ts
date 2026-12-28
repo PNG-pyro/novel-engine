@@ -519,7 +519,7 @@ async function initializeApp(): Promise<void> {
   db = new DatabaseService(dbPath);
   const agents = new AgentService(agentsDir, agentsSourceDir);
   const fs = new FileSystemService(booksDir, userDataPath);
-  const claudeClient = new ClaudeCodeClient(booksDir, db);
+  const claudeClient = new ClaudeCodeClient(booksDir, db, settings);
 
   // 3b. Initialize provider registry
   const providerRegistry = new ProviderRegistry(settings);
@@ -565,7 +565,7 @@ async function initializeApp(): Promise<void> {
 
   // Codex CLI
   const savedCodexConfig = appSettings.providers.find(p => p.id === CODEX_CLI_PROVIDER_ID);
-  const codexClient = new CodexCliClient(booksDir, db);
+  const codexClient = new CodexCliClient(booksDir, db, settings);
   const codexBaseConfig = savedCodexConfig
     ?? BUILT_IN_PROVIDER_CONFIGS.find(p => p.id === CODEX_CLI_PROVIDER_ID)!;
   providerRegistry.registerProvider(codexClient, {

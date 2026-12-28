@@ -273,6 +273,8 @@ export function installNovelEngineMock(overrides: BridgeOverrides = {}): NovelEn
   const api: NovelEngineApi = {
     settings: {
       load: vi.fn(async () => makeAppSettings()),
+      sandboxStatus: vi.fn(async () => ({ linux: true, bwrap: true, jq: true })),
+      testSandbox: vi.fn(async () => undefined),
       detectClaudeCli: vi.fn(async () => false),
       detectCodexCli: vi.fn(async () => false),
       detectOllamaCli: vi.fn(async () => false),
@@ -281,6 +283,8 @@ export function installNovelEngineMock(overrides: BridgeOverrides = {}): NovelEn
       loadAuthorProfile: vi.fn(async () => ''),
     },
     agents: {
+      exportPrompts: vi.fn(async () => null),
+      previewImport: vi.fn(async () => null),
       listPrompts: vi.fn(async () => []),
       savePrompt: vi.fn(async () => undefined),
       list: vi.fn(async () => []),

@@ -1,3 +1,6 @@
+import { cliLaunch } from '../cliSandbox';
+import { claudeCommands, permissionsFor } from '@domain/cliPermissions';
+import type { ISettingsService } from '@domain/interfaces';
 import { spawn, type ChildProcess } from 'child_process';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
@@ -41,6 +44,7 @@ export class ClaudeCodeClient implements IClaudeClient, IModelProvider {
   constructor(
     private booksDir: string,
     private db: IDatabaseService,
+    private settings?: Pick<ISettingsService, 'load'>,
   ) {}
 
   async isAvailable(): Promise<boolean> {
@@ -202,14 +206,15 @@ export class ClaudeCodeClient implements IClaudeClient, IModelProvider {
       return;
     }
 
+    const policy = permissionsFor((await this.settings?.load())?.cliPermissions?.claude);
     // Pass the system prompt via a temp file instead of argv.
     // Windows caps the entire CreateProcess command line at ~32,767 chars, so
     // large agent prompts (e.g. FORGE.md at ~42KB) would fail spawn() with
     // ENAMETOOLONG if passed as a --system-prompt argument. The CLI supports
     // --system-prompt-file, which sidesteps the argv limit on every platform.
-    const systemPromptFile = path.join(os.tmpdir(), `novel-engine-sysprompt-${sessionId}.md`);
+    const systemPromptFile = path.join(os.tmpdir(), `novel-engine-sysprompt-${nanoid()}.md`);
     try {
-      await writeFile(systemPromptFile, systemPrompt, 'utf-8');
+      await writeFile(systemPromptFile, systemPrompt, { mode: 0o600, flag: 'wx' });
     } catch (err) {
       const message = `Failed to write system prompt temp file: ${err instanceof Error ? err.message : String(err)}`;
       params.onEvent({ type: 'error', message });
@@ -223,9 +228,7 @@ export class ClaudeCodeClient implements IClaudeClient, IModelProvider {
       });
     };
 
-    // Scope the agent's file tools to the books directory and drop WebFetch, so an
-    // injected manuscript can't read or write outside the book, nor pair a read with
-    // a send-out. `--setting-sources user` makes the CLI ignore project/book
+    // `--setting-sources user` makes the CLI ignore project/book
     // settings — including `<book>/.claude/settings.json` hooks, which would
     // otherwise run untrusted commands on first chat in --print mode.
     // Claude Code permission paths treat a single leading slash as
@@ -247,8 +250,7 @@ export class ClaudeCodeClient implements IClaudeClient, IModelProvider {
 
     // The agent runs inside a book, but the pipeline also updates the series
     // bible and the author profile, which live beside books/ under userData.
-    // Scope the file tools to exactly those three locations — not the rest of
-    // userData (settings.json, active-book.json, other state).
+    // These are preapprovals. The optional outer sandbox enforces filesystem access.
     const userDataDir = path.dirname(this.booksDir);
     const scopedTools = (abs: string): string[] => [
       `Read(${abs})`, `Write(${abs})`, `Edit(${abs})`,
@@ -257,10 +259,9 @@ export class ClaudeCodeClient implements IClaudeClient, IModelProvider {
       ...scopedTools(`${toClaudeAbs(this.booksDir)}/**`),
       ...scopedTools(`${toClaudeAbs(path.join(userDataDir, 'series'))}/**`),
       ...scopedTools(toClaudeAbs(path.join(userDataDir, 'author-profile.md'))),
-      'LS', 'Glob', 'Grep', 'WebSearch', 'Task', 'TodoWrite',
-      'Bash(mkdir:*)', 'Bash(cat:*)', 'Bash(mv:*)', 'Bash(cp:*)', 'Bash(ls:*)',
-      'Bash(find:*)', 'Bash(grep:*)', 'Bash(wc:*)', 'Bash(head:*)', 'Bash(tail:*)',
-      'Bash(rm:*)', 'Bash(rmdir:*)',
+      'LS', 'Glob', 'Grep', 'Task', 'TodoWrite',
+      ...(policy.webSearch ? ['WebSearch'] : []),
+      ...claudeCommands(policy),
     ].join(',');
 
     const args = [
@@ -272,9 +273,6 @@ export class ClaudeCodeClient implements IClaudeClient, IModelProvider {
       '--system-prompt-file', systemPromptFile,
       '--allowedTools', allowedTools,
       '--setting-sources', 'user',
-      // userData is the workspace root so the agent can reach books/, series/ and
-      // author-profile.md; what it may actually read/write is gated by the scoped
-      // --allowedTools above, not by this directory.
       '--add-dir', userDataDir,
     ];
 
@@ -295,10 +293,19 @@ export class ClaudeCodeClient implements IClaudeClient, IModelProvider {
     console.log(`[ClaudeCodeClient] Spawning CLI: model=${model}, cwd=${cwd ?? '(none)'}, conversationId=${conversationId}, args=${args.length} items, systemPromptBytes=${promptBytes}`);
 
     return new Promise<void>((resolve, reject) => {
-      const child = spawn('claude', args, {
+      let launch;
+      try {
+        launch = cliLaunch({ cli: 'claude', books: this.booksDir, cwd, args, policy, promptFile: systemPromptFile });
+      } catch (error) {
+        cleanupSystemPromptFile();
+        wrappedOnEvent({ type: 'error', message: String(error) });
+        reject(error);
+        return;
+      }
+      const child = spawn(launch.command, launch.args, {
         stdio: ['pipe', 'pipe', 'pipe'],
-        env: { ...process.env },
-        cwd,
+        env: launch.env,
+        cwd: launch.cwd,
       });
 
       console.log(`[ClaudeCodeClient] CLI spawned: pid=${child.pid ?? 'unknown'}, conversationId=${conversationId}`);
@@ -326,7 +333,7 @@ export class ClaudeCodeClient implements IClaudeClient, IModelProvider {
 
       child.on('error', (err: NodeJS.ErrnoException) => {
         cleanupSystemPromptFile();
-        const message = err.code === 'ENOENT' ? CLI_NOT_FOUND_MESSAGE : err.message;
+        const message = err.code === 'ENOENT' && policy.mode === 'standard' ? CLI_NOT_FOUND_MESSAGE : err.message;
         wrappedOnEvent({ type: 'error', message });
         settle(() => reject(new Error(message)));
       });

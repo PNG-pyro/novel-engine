@@ -13,6 +13,8 @@ Everything in `src/main/ipc/` and `src/preload/`. Thin adapter layer between app
 | Channel | Direction | Handler | Returns |
 |---------|-----------|---------|---------|
 | `settings:load` | invoke | `settingsService.load()` | `AppSettings` |
+| `settings:sandboxStatus` | invoke | `settings.sandboxStatus()` | Linux, Bubblewrap and jq availability |
+| `settings:testSandbox` | invoke | `settings.testSandbox(cli)` | Tests the saved policy on disposable fixtures or rejects with diagnostics |
 | `settings:detectClaudeCli` | invoke | `settingsService.detectClaudeCli()` | `boolean` |
 | `settings:detectCodexCli` | invoke | `settingsService.detectCodexCli()` | `boolean` |
 | `settings:detectOllamaCli` | invoke | `settingsService.detectOllamaCli()` | `boolean` |
@@ -38,6 +40,8 @@ Everything in `src/main/ipc/` and `src/preload/`. Thin adapter layer between app
 | Channel | Direction | Handler | Returns |
 |---------|-----------|---------|---------|
 | `agents:listPrompts` | invoke | `agents.listPrompts()` | `AgentPrompt[]` |
+| `agents:exportPrompts` | invoke | `agents.exportPrompts()` | Saved custom prompt count or null on cancel |
+| `agents:previewImport` | invoke | `agents.previewImport()` | Validated filename and content pairs or null on cancel. Confirmation uses `agents.savePrompt` for each change. |
 | `agents:savePrompt` | invoke | `agents.savePrompt(filename, content, expected)` | `void` |
 | `agents:list` | invoke | `agentService.loadAll()` → strips systemPrompt | `AgentMeta[]` |
 | `agents:get` | invoke | `agentService.load(name)` → strips systemPrompt | `AgentMeta` |

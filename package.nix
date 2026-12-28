@@ -1,4 +1,4 @@
-{ lib, stdenv, buildNpmPackage, nodejs_22, electron_44-bin, fetchurl, pandoc, makeDesktopItem }:
+{ bubblewrap, jq, lib, stdenv, buildNpmPackage, nodejs_22, electron_44-bin, fetchurl, pandoc, makeDesktopItem }:
 let
   inherit (builtins.fromJSON (builtins.readFile ./package.json)) version;
   electronVersion = (builtins.fromJSON (builtins.readFile ./package-lock.json)).packages."node_modules/electron".version;
@@ -62,6 +62,9 @@ electron_44-bin.overrideAttrs (old: {
   installPhase = old.installPhase + ''
     cd "$out/libexec/electron"
     mv electron novel-engine
+    mkdir -p novel-engine-tools
+    ln -s ${bubblewrap}/bin/bwrap novel-engine-tools/bwrap
+    ln -s ${lib.getExe jq} novel-engine-tools/jq
     rm resources/default_app.asar
     # Electron treats app.asar as a virtual directory and cannot resolve an archive symlink.
     cp ${resources}/app.asar resources/

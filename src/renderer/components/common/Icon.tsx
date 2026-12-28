@@ -6,7 +6,7 @@
 export type IconName =
   | 'logo' | 'library' | 'workspace' | 'manuscript' | 'exports'
   | 'statistics' | 'settings' | 'search' | 'send' | 'check'
-  | 'chevronDown' | 'chevronRight' | 'chevronUp' | 'plus' | 'bulb'
+  | 'chevronDown' | 'chevronRight' | 'chevronUp' | 'plus' | 'bulb' | 'help'
   | 'play' | 'eye' | 'pencil' | 'download' | 'x' | 'history' | 'sparkles' | 'mail'
   | 'more' | 'grip' | 'archive' | 'folder' | 'copy' | 'external' | 'undo' | 'arrowUp' | 'arrowDown';
 
@@ -66,6 +66,13 @@ const ICON_PATHS: Record<IconName, React.ReactElement> = {
   chevronRight: <path d="m9 6 6 6-6 6" />,
   chevronUp: <path d="m18 15-6-6-6 6" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M9 9a3 3 0 0 1 6 0c0 2.6-3 2.6-3 5" />
+      <circle cx="12" cy="17.5" r="1.1" fill="currentColor" stroke="none" />
+    </>
+  ),
   bulb: (
     <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1.2 1.3 1.4 2.1h4.2c.2-.8.7-1.6 1.4-2.1A6 6 0 0 0 12 3Z" />
   ),

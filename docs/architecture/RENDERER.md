@@ -433,7 +433,7 @@ Gate: `App.tsx` checks `settings.initialized` — if false, renders `OnboardingW
 
 | File | Purpose |
 |------|---------|
-| `AgentPromptsSection.tsx` | Loads prompts when Agents opens, keeps drafts by filename across tab switches, and stages bundled defaults for explicit saving. |
+| `AgentPromptsSection.tsx` | Loads prompts when Agents opens, keeps drafts by filename across tab switches, and stages bundled defaults for explicit saving. Exports custom prompts and previews ZIP replacements before saving each confirmed change. |
 | `SettingsView.tsx` | Full settings panel: built-in CLI status for Claude/Codex/Ollama, providers, primary/secondary model selection from the same `window.novelEngine.models.getAvailable()` provider groups, thinking, theme, author profile, usage stats, catalog export. Primary model changes switch the active provider; stale primary selections show a warning and visually fall back to the first available model until updated. Secondary model changes only persist `secondaryModel`. Ollama copy points users to `ollama pull model-name` and `ollama list` for local discovery. |
 | `ProviderSection.tsx` | Provider management: cards with status dots, active badge, active-provider switch, test connectivity, optional advanced endpoint override for Ollama CLI, endpoint field for llama-server, add/remove/toggle, "Add Provider" form |
 
@@ -649,3 +649,13 @@ In `src/renderer/components/Manuscript/ManuscriptView.tsx`, `ReaderProse` uses `
 ### Restoring a book page on startup
 
 After onboarding, `SessionLayout` in `App.tsx` waits for `bookStore.loadBooks({ restoreSession: true })` before mounting Workspace, Manuscript, Exports or Query Manager. The stored active slug must match a book on the shelf. If the pointer is empty, `util/shelfOrder.ts` supplies the most recently opened slug. Recovery updates the main process without navigating to Workspace. An unavailable book sends the writer to Library and clears the saved page payload. `hasLoadedBooks` prevents a second Library scan even when the shelf is empty.
+
+### Commands button
+
+`util/paletteShortcut.ts` supplies platform-specific labels and key matching for the title bar, Appearance settings and the global keyboard listener in AppLayout. The listener reads the current preset on each keydown and ignores repeats. Disabling the shortcut leaves the Commands button available.
+
+The Help button in the navigation rail and the Help action in Commands share the circled question mark from `common/Icon.tsx`.
+
+### Permissions
+
+`Settings/PermissionsSection.tsx` selects a provider, edits its isolation mode and folder access, and shows installation and test results. Claude exposes command preapproval groups and validated custom command names. Both providers expose web search. Restore defaults resets the selected provider only.

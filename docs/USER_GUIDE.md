@@ -89,7 +89,7 @@ Reverting a phase also un-confirms **every phase after it**. Reverting Story Pit
 
 Once Story Pitch and Story Scaffold are confirmed, their chats become read-only. When you are mid-draft and want to think about the big picture again ("what should the middle of this book do?"), use **Plan the story**:
 
-1. In the **Workspace**, click **Plan the story** in the phase header, or press **Ctrl+K** and choose **Plan the story with Spark**.
+1. In the **Workspace**, click **Plan the story** in the phase header, or click **Commands** and choose **Plan the story with Spark**.
 2. A fresh Spark chat opens for this book. Spark has read the pitch, the story plan from earlier sessions, the scene outline, the story bible, the voice profile, your chapter notes and the chapters written so far. On a long draft, the most recent chapters are included in full and earlier ones as their opening and ending.
 3. Talk it through. Spark works at book altitude: the shape of the middle, where the midpoint turn lands, which threads to pay off or cut. It can give you two or three directions with their trade-offs. It asks questions and writes no prose.
 4. When you agree on a direction, Spark offers to save it to `source/story-plan.md`, to update the **unwritten** part of `source/scene-outline.md`, or both. It shows you exactly what will change and saves only after you say yes. Verity reads the story plan before she writes the next chapter.
@@ -569,6 +569,8 @@ Each book is a self-contained directory with `about.json`, `source/`, `chapters/
 
 Agent system prompts are stored in the `custom-agents/` directory (inside the user data path). Use **Settings → Agents** to edit these files. Saved edits take effect the next time the app loads those instructions.
 
+In **Settings → Agents**, save or discard any drafts first. **Export agents** saves your custom prompts and templates in a ZIP. **Import agents** lets you expand each changed prompt to read it before confirming. Only import agents you trust, since their instructions apply across books. Export a backup first if you want to keep your current prompts. Files missing from the ZIP stay as they are.
+
 **Updates:** When the app updates, it refreshes the agent files you have not changed, so you get the improved defaults. Files you have edited are left exactly as they are. If an update changes the default prompts significantly, you may want to compare your edited copies with the new defaults (in the app's `agents/` resources) and merge the changes by hand.
 
 ### The Author Profile
@@ -578,3 +580,21 @@ The `author-profile.md` file lives in the user data root (not inside any book). 
 ### Database
 
 Conversations, messages, usage records, and file versions are stored in a local SQLite database (`novel-engine.db` in the user data directory). This file is not meant to be edited manually.
+
+### Command palette shortcut
+
+Click **Commands** in the title bar or press **Ctrl+K** on Windows and Linux, or **Command+K** on macOS. Hover over the button to see the current shortcut. Under **Settings → Appearance → Command palette shortcut**, choose another shortcut or disable keyboard activation. **Escape** closes the palette.
+
+### CLI permissions on Linux
+
+Open **Settings → Permissions** and choose **Claude** or **Codex**. Changes save immediately for that provider and apply to new runs across books. Existing sessions keep their original access. This page controls local CLI runs, leaving API providers and commands you launch yourself unchanged.
+
+- **Standard** keeps provider controls without adding filesystem isolation. This is the default.
+- **Isolated** gives the CLI a private home and temporary directory. Set access for the current book or pitch draft, other books, series, author profile and agent prompt files. Only existing paths are shared. A read-only book can prevent drafting. Hiding series and profile files may interrupt workflows that need them.
+- **Strict** hides shared folders and other books. The active workspace can still be writable or read only. A helper session without a book has no current book directory to share.
+
+To validate JSON with Claude, select **Isolated**, leave other books hidden, enable **JSON processing (jq)** and choose **Test sandbox**. The test runs the selected CLI's version command, checks sample paths and runs jq on sample JSON when enabled. It uses disposable files and no saved provider credentials. A passing test does not verify sign-in. The Linux Nix package supplies both tools. For AppImage installs, put Bubblewrap and any desired commands on PATH. Isolation requires usable Linux user namespaces. If Bubblewrap fails, the launch stops. Use **Restore defaults** only if you want to return to Standard.
+
+**What remains accessible.** Both isolated modes allow network access, system runtime files, the active prompt and any book content supplied in the request. The CLI and its child processes can read the provider's sign-in file or API key. Sign-in files are read only. User configuration, desktop keyrings and token refresh may be unavailable. Some CLI installations need extra runtime files. CLI detection runs a version check outside the sandbox.
+
+Claude's checkboxes adjust command preapproval. A command can accept arbitrary arguments, and Claude's own rules may grant additional permissions. Avoid preapproving interpreters or shells. Removing deletion preapproval cannot protect writable files against other commands. Codex manages its own shell approvals. Web search controls do not disable network access.

@@ -1,3 +1,4 @@
+import { matchesPaletteShortcut } from '../../util/paletteShortcut';
 import { useEffect } from 'react';
 import { useViewStore } from '../../stores/viewStore';
 import { useModalChatStore } from '../../stores/modalChatStore';
@@ -163,25 +164,26 @@ function ViewContent(): React.ReactElement {
 }
 
 /**
- * Global command palette keybinding: ⌘K/Ctrl+K toggles, Escape closes.
+ * Global command palette keybinding: the configured shortcut toggles, Escape closes.
  * Also honors the `ne:open-palette` CustomEvent (TitleBar pill fallback).
  */
 function PaletteManager(): null {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      if (matchesPaletteShortcut(e, useSettingsStore.getState().settings?.paletteShortcut)) {
         e.preventDefault();
-        usePaletteStore.getState().toggle();
+        e.stopPropagation();
+        if (!e.repeat) usePaletteStore.getState().toggle();
       } else if (e.key === 'Escape' && usePaletteStore.getState().isOpen) {
         usePaletteStore.getState().close();
       }
     };
     const onOpenEvent = (): void => usePaletteStore.getState().open();
 
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('ne:open-palette', onOpenEvent);
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('ne:open-palette', onOpenEvent);
     };
   }, []);

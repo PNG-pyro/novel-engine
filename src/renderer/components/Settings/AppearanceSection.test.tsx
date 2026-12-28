@@ -119,3 +119,17 @@ it('previews and saves reading fonts, including installed families requested by 
   expect(screen.getByRole('combobox', { name: 'Reading font' })).toHaveValue('local:Noto Serif');
   expect(list).toHaveBeenCalledTimes(1);
 });
+
+it('saves the command palette shortcut', async () => {
+  let settings = makeAppSettings();
+  const update = vi.fn(async (patch: Partial<AppSettings>) => { settings = { ...settings, ...patch }; });
+  renderApp(<AppearanceSection />, {
+    stores: [[useSettingsStore, { settings }]],
+    bridge: { settings: { update, load: vi.fn(async () => settings) } },
+  });
+  const select = screen.getByLabelText('Command palette shortcut');
+  expect(select).toHaveValue('k');
+  fireEvent.change(select, { target: { value: 'f8' } });
+  await waitFor(() => expect(select).toHaveValue('f8'));
+  expect(update).toHaveBeenCalledWith({ paletteShortcut: 'f8' });
+});

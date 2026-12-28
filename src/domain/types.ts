@@ -1,3 +1,4 @@
+import type { Cli, CliPermissions } from './cliPermissions';
 import type { TranscriptEntry } from './transcript';
 import type { MessageAttachment, SelectedPassage } from './selectedPassage';
 import type { PastToolCall } from './changeRecord';
@@ -415,6 +416,7 @@ export type SavedPrompt = {
 // === Settings ===
 
 export type AppSettings = {
+  cliPermissions?: Partial<Record<Cli, CliPermissions>>;
   syncFolder?: string;
   syncAuthor?: boolean;
   syncStatus?: string;
@@ -437,6 +439,7 @@ export type AppSettings = {
   /** Base text size in points for the desktop interface only. */
   textSizePt?: number;
   readingFont?: string;
+  paletteShortcut?: 'k' | 'shiftK' | 'shiftP' | 'f8' | 'off';
   themeColors?: Partial<Record<'dark' | 'light', Partial<Record<'primary' | 'secondary', string>>>>;
   initialized: boolean;    // false until onboarding is complete
   authorName: string;      // display name for book covers

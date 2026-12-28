@@ -1,4 +1,5 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { execFile as execFileCb } from 'node:child_process';
 import { promisify } from 'node:util';
 import { join } from 'node:path';
@@ -13,6 +14,7 @@ const execFile = promisify(execFileCb);
 export class SettingsService implements ISettingsService {
   private readonly settingsPath: string;
   /** In-memory settings cache — invalidated on every write so reads are always fresh post-update. */
+  private writes = Promise.resolve();
   private _cache: AppSettings | null = null;
 
   constructor(userDataPath: string) {
@@ -34,12 +36,22 @@ export class SettingsService implements ISettingsService {
     }
   }
 
-  async update(partial: Partial<AppSettings>): Promise<void> {
-    const current = await this.load();
-    const merged = { ...current, ...partial };
-    await writeFile(this.settingsPath, JSON.stringify(merged, null, 2), 'utf-8');
-    // Update the cache to the written values so the next load() is instant
-    this._cache = merged;
+  update(partial: Partial<AppSettings>): Promise<void> {
+    // Background provider checks must not overwrite an overlapping permission change.
+    const write = this.writes.then(async () => {
+      const current = await this.load();
+      const merged = { ...current, ...partial };
+      const temp = this.settingsPath + '.' + randomUUID() + '.tmp';
+      try {
+        await writeFile(temp, JSON.stringify(merged, null, 2), { flag: 'wx', mode: 0o600 });
+        await rename(temp, this.settingsPath);
+        this._cache = merged;
+      } finally {
+        await rm(temp, { force: true });
+      }
+    });
+    this.writes = write.catch(() => {});
+    return write;
   }
 
   async detectClaudeCli(): Promise<boolean> {

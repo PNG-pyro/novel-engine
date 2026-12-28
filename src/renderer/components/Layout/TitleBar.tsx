@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Tooltip } from '../common/Tooltip';
-import { Icon } from '../common/Icon';
+import { paletteShortcut, paletteShortcuts } from '../../util/paletteShortcut';
+import { useSettingsStore } from '../../stores/settingsStore';
 import { useViewStore } from '../../stores/viewStore';
 import { useBookStore } from '../../stores/bookStore';
 import { usePaletteStore } from '../../stores/paletteStore';
@@ -64,18 +65,16 @@ function WordCount(): React.ReactElement | null {
   );
 }
 
-/** ⌘K pill — opens the command palette. */
+/** Commands button — opens the command palette. */
 function CommandPill(): React.ReactElement {
+  const shortcut = useSettingsStore(s => paletteShortcut(s.settings?.paletteShortcut));
   return (
     <button
+      title={shortcut === 'off' ? 'Open command palette' : 'Open command palette (' + paletteShortcuts[shortcut] + ')'}
       onClick={() => usePaletteStore.getState().open()}
       className="no-drag flex items-center gap-1.5 rounded-md border border-ne-line bg-ne-bg2 px-2 py-[3px] text-[11px] text-ne-ink-dim transition-colors hover:border-ne-brass hover:text-ne-ink"
     >
-      <Icon name="search" size={12} strokeWidth={2} />
-      Search
-      <kbd className="rounded border border-ne-line bg-ne-bg0 px-1 font-ne-mono text-[10px] text-ne-ink-faint">
-        ⌘K
-      </kbd>
+      Commands
     </button>
   );
 }
@@ -159,7 +158,7 @@ export function TitleBar(): React.ReactElement {
         <Breadcrumb />
       </div>
 
-      {/* Right — word count + ⌘K pill, then window controls on Windows/Linux */}
+      {/* Right — word count + Commands button, then window controls on Windows/Linux */}
       <div className="flex shrink-0 items-center gap-2.5 pr-2">
         <WordCount />
         <CommandPill />
