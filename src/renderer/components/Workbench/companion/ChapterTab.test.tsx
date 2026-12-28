@@ -69,6 +69,25 @@ describe('ChapterTab', () => {
     expect(screen.getByRole('option', { name: 'Copyright' })).toBeInTheDocument();
   });
 
+  it('remembers the scroll position across chapter switches and jumps to either end', async () => {
+    const read = vi.fn(async (_book: string, path: string) => path.includes('burger') ? 'Burger.' : 'Opening.');
+    renderApp(<ChapterTab />, { stores: [seedBook()], bridge: { files: { read } } });
+    const list = screen.getByTitle('Select chapter');
+    const burger = (await screen.findByText('Burger.')).closest<HTMLElement>('[data-scroll-root]')!;
+    fireEvent.scroll(burger, { target: { scrollTop: 360 } });
+    fireEvent.change(list, { target: { value: '01-opening' } });
+    const opening = (await screen.findByText('Opening.')).closest<HTMLElement>('[data-scroll-root]')!;
+    expect(opening.scrollTop).toBe(0);
+    fireEvent.change(list, { target: { value: '02-the-burger' } });
+    const restored = (await screen.findByText('Burger.')).closest<HTMLElement>('[data-scroll-root]')!;
+    await waitFor(() => expect(restored.scrollTop).toBe(360));
+    Object.defineProperty(restored, 'scrollHeight', { value: 1500 });
+    fireEvent.click(screen.getByTitle('Scroll to bottom'));
+    expect(restored.scrollTop).toBe(1500);
+    fireEvent.click(screen.getByTitle('Scroll to top'));
+    expect(restored.scrollTop).toBe(0);
+  });
+
   it('prefers the most recently modified chapter from dashboard recents', async () => {
     const { bridge } = renderApp(<ChapterTab />, {
       stores: [
@@ -162,6 +181,20 @@ describe('ChapterTab editing (the Manuscript editor, in the Workspace)', () => {
     await waitFor(() => expect(box).toHaveValue('Burger prose.'));
     return box;
   }
+
+  it('restores the RAW textarea after switching drafts', async () => {
+    const files = fakeDisk({ [BURGER]: 'Burger prose.', 'chapters/01-opening/draft.md': 'Opening prose.' });
+    const box = await openRaw(files);
+    fireEvent.scroll(box, { target: { scrollTop: 410 } });
+    const list = screen.getByTitle('Select chapter');
+    fireEvent.change(list, { target: { value: '01-opening' } });
+    expect((await screen.findByDisplayValue('Opening prose.')).scrollTop).toBe(0);
+    fireEvent.change(list, { target: { value: '02-the-burger' } });
+    const restored = await screen.findByDisplayValue('Burger prose.');
+    await waitFor(() => expect(restored.scrollTop).toBe(410));
+    fireEvent.click(screen.getByTitle('Scroll to top'));
+    expect(restored.scrollTop).toBe(0);
+  });
 
   it('edits and saves the chapter beside the chat', async () => {
     const files = fakeDisk({ [BURGER]: 'Burger prose.' });

@@ -1,3 +1,4 @@
+import { ChapterScrollButtons } from '../common/ChapterScrollButtons';
 import { CollapsibleSidebar } from '../common/CollapsibleSidebar';
 import { ActionMenu, useActionMenu } from '../common/ActionMenu';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -472,7 +473,7 @@ export function ManuscriptView(): React.ReactElement {
       <div className="flex min-w-0 flex-1 flex-col">
         <UnsavedTextBanner bookSlug={activeSlug} />
         {/* Toolbar */}
-        <div className="flex shrink-0 items-center gap-3.5 border-b border-ne-line-soft px-5 py-2.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-ne-line-soft px-5 py-2.5">
           <Segmented<Mode>
             options={[
               { id: 'reader', label: 'Reader' },
@@ -492,6 +493,12 @@ export function ManuscriptView(): React.ReactElement {
               onChange={setScope}
             />
           )}
+          <ChapterScrollButtons
+            viewRef={viewRef}
+            book={activeSlug}
+            path={editing ? editorPath : scope === 'chapter' ? draftPath : null}
+            mode={mode}
+          />
           {selectedPassage && (
             <button
               onClick={askInWorkspace}
@@ -546,7 +553,7 @@ export function ManuscriptView(): React.ReactElement {
         <div ref={viewRef} className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {find.overlay}
         {mode === 'reader' && scope === 'chapter' && (
-          <div data-scroll-root className="min-h-0 flex-1 overflow-y-auto px-10 py-12 pb-24">
+          <div key={`${activeSlug}:${draftPath}`} data-scroll-root className="min-h-0 flex-1 overflow-y-auto px-10 py-12 pb-24">
             {chapterFile.error || !selectedChapter?.hasDraft ? (
               <div className="pt-8 text-center text-sm text-ne-ink-faint">
                 No draft yet{selectedChapter ? ` for ${selectedChapter.title}` : ''}.
@@ -563,7 +570,7 @@ export function ManuscriptView(): React.ReactElement {
         )}
 
         {mode === 'reader' && scope === 'book' && (
-          <div ref={bookRef} className="min-h-0 flex-1 overflow-y-auto px-10 py-12 pb-24">
+          <div ref={bookRef} data-scroll-root className="min-h-0 flex-1 overflow-y-auto px-10 py-12 pb-24">
             {assemblyError ? (
               <div className="pt-8 text-center text-sm text-ne-ink-faint">{assemblyError}</div>
             ) : !assembly ? (

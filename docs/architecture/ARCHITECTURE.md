@@ -139,10 +139,10 @@ src/
     ├── tours/
     │   └── tourDefinitions.ts            # Step arrays for welcome, first-book, pipeline-intro tours
     ├── components/
-    │   ├── common/                          # Tooltip, GuidedTourOverlay, CollapsibleSidebar
+    │   ├── common/                          # Tooltip, GuidedTourOverlay, CollapsibleSidebar, ChapterScrollButtons
     │   ├── Layout/                          # AppLayout, Sidebar, TitleBar, ResizeHandle
     │   ├── Onboarding/                      # OnboardingWizard
-    │   ├── Settings/                        # SettingsView, AgentPromptsSection
+    │   ├── Settings/                        # SettingsView, AgentPromptsSection, AppearanceSection, ColorPicker
     │   ├── Sidebar/                         # BookPanel, PipelineTracker, ImportChoiceModal, action buttons
     │   ├── Chat/                            # ChatView, MessageBubble, ThinkingBlock, ChatInput, useReplyScroll
     │   ├── Files/                           # FilesView (5-tab), FileBrowser, FileEditor

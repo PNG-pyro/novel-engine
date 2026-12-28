@@ -721,3 +721,7 @@ AppSettings has optional syncFolder, syncAuthor and syncStatus fields. IDatabase
 ### Book model defaults
 
 `AppSettings.bookModels` optionally maps book slugs to model IDs. `settingsForBook` in `src/domain/agentModels.ts` applies the book default without mutating the saved settings. `modelForAgent` then applies explicit agent choices.
+
+### Appearance preferences
+
+`AppSettings.themeColors` optionally stores separate `dark` and `light` palettes. Each can override `primary` (background) and `secondary` (accent) with six-digit hex colors. The existing `theme` setting still selects dark, light or system.

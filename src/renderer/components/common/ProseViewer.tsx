@@ -80,8 +80,9 @@ export function useBookFile(bookSlug: string, path: string | null): BookFileStat
     const key = `${bookSlug}:${path}`;
     // Same file refreshing (revision bump) → keep content on screen.
     // Different file → clear immediately so stale prose never shows.
+    const sameFile = loadedKeyRef.current === key;
     setState((prev) =>
-      loadedKeyRef.current === key
+      sameFile
         ? { ...prev, loading: prev.content === '', error: null }
         : { content: '', loading: true, error: null },
     );
@@ -107,5 +108,9 @@ export function useBookFile(bookSlug: string, path: string | null): BookFileStat
     };
   }, [bookSlug, path, revision]);
 
+  // Never render the previous file under a newly selected chapter's key.
+  if (bookSlug && path && loadedKeyRef.current !== `${bookSlug}:${path}`) {
+    return { content: '', loading: true, error: null };
+  }
   return state;
 }

@@ -441,7 +441,9 @@ Configure the **extended thinking** token budget:
 
 ### Theme
 
-Choose between **Light**, **Dark** (default), or **System** (follows OS preference).
+In **Settings → Appearance**, choose **Light**, **Dark**, or **Auto (System)**. Auto follows the operating system and uses the colors you saved for each mode.
+
+Click a **Primary** circle to change the background or **Secondary** to change the accent. Adjust hue, saturation and value or enter a six-digit hex color. Review the sample and choose **Apply color**. **Reset** restores the original colors for that row only.
 
 ### Provider Management
 

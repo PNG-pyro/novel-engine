@@ -1,3 +1,4 @@
+import { AppearanceSection } from './AppearanceSection';
 import { AgentPromptsSection } from './AgentPromptsSection';
 import { useState, useEffect, useCallback } from 'react';
 import { renderMarkdown } from '../../util/renderMarkdown';
@@ -240,43 +241,6 @@ function NotificationsSection(): React.ReactElement {
   );
 }
 
-function AppearanceSection(): React.ReactElement {
-  const { settings, update } = useSettingsStore();
-  const currentTheme = settings?.theme ?? 'dark';
-
-  const themes = [
-    { value: 'dark' as const, label: 'Dark', description: 'Always use dark theme' },
-    { value: 'light' as const, label: 'Light', description: 'Always use light theme' },
-    { value: 'system' as const, label: 'System', description: 'Follow your OS appearance setting' },
-  ];
-
-  return (
-    <section className="space-y-3">
-      <SectionHeading>Appearance</SectionHeading>
-      <div className="space-y-2">
-        {themes.map(({ value, label, description }) => (
-          <label
-            key={value}
-            className="flex cursor-pointer items-center gap-3"
-          >
-            <input
-              type="radio"
-              name="theme"
-              value={value}
-              checked={currentTheme === value}
-              onChange={() => update({ theme: value })}
-              className="h-4 w-4 border-zinc-300 bg-white text-blue-500 focus:ring-2 focus:ring-blue-500 dark:border-zinc-600 dark:bg-zinc-800"
-            />
-            <div>
-              <span className="text-sm text-zinc-700 dark:text-zinc-300">{label}</span>
-              <p className="text-xs text-zinc-500">{description}</p>
-            </div>
-          </label>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 function UsageSection(): React.ReactElement {
   const [summary, setSummary] = useState<UsageSummary | null>(null);

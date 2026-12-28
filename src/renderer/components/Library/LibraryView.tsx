@@ -334,6 +334,21 @@ function RecentLine(): React.ReactElement | null {
 
 // ─── Main view ───────────────────────────────────────────────────────────────
 
+const SHELF_KEY = 'novel-engine:library-order';
+type ShelfOrder = { sort: 'recent' | 'title'; recent: string[] };
+
+function readShelfOrder(): ShelfOrder {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SHELF_KEY) ?? 'null');
+    if (Array.isArray(saved?.recent) && saved.recent.every((slug: unknown) => typeof slug === 'string')) {
+      return { sort: saved.sort === 'title' ? 'title' : 'recent', recent: saved.recent };
+    }
+  } catch {
+    // Missing or unavailable storage leaves the shelf usable for this session.
+  }
+  return { sort: 'recent', recent: [] };
+}
+
 export function LibraryView(): React.ReactElement {
   const {
     books,
@@ -355,6 +370,25 @@ export function LibraryView(): React.ReactElement {
   const startSeriesImport = useSeriesImportStore((s) => s.startImport);
   const dashboardLoadedSlug = useDashboardStore((s) => s.loadedSlug);
   const loadDashboard = useDashboardStore((s) => s.load);
+
+  const [order, setOrder] = useState(readShelfOrder);
+
+  // The Library stays mounted, so opening a book through the palette or
+  // another view counts too. Background edits never change this ordering.
+  useEffect(() => {
+    if (!activeSlug) return;
+    setOrder(prev => prev.recent[0] === activeSlug ? prev : {
+      ...prev, recent: [activeSlug, ...prev.recent.filter(slug => slug !== activeSlug)],
+    });
+  }, [activeSlug]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SHELF_KEY, JSON.stringify(order));
+    } catch {
+      // Keep the in-memory order when storage is unavailable.
+    }
+  }, [order]);
 
   const [showNewBookModal, setShowNewBookModal] = useState(false);
   const [showArchivedModal, setShowArchivedModal] = useState(false);
@@ -425,7 +459,16 @@ export function LibraryView(): React.ReactElement {
     return map;
   }, [seriesList]);
 
-  const { seriesGroups, standaloneBooks } = useMemo(() => {
+  const { seriesGroups, shelfBooks } = useMemo(() => {
+    const byTitle = (a: BookSummary, b: BookSummary) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true });
+    if (order.sort === 'recent') {
+      // A single shelf lets the last opened volume appear first, even in a series.
+      const rank = new Map(order.recent.map((slug, index) => [slug, index]));
+      const position = (book: BookSummary) => rank.get(book.slug) ?? rank.size;
+      const shelfBooks = [...books].sort((a, b) => position(a) - position(b) || byTitle(a, b));
+      return { seriesGroups: [], shelfBooks };
+    }
+
     const groups = new Map<
       string,
       { seriesSlug: string; seriesName: string; volumes: Array<{ volumeNumber: number; book: BookSummary }> }
@@ -451,10 +494,10 @@ export function LibraryView(): React.ReactElement {
     }
 
     return {
-      seriesGroups: Array.from(groups.values()).filter((g) => g.volumes.length > 0),
-      standaloneBooks: standalone,
+      seriesGroups: Array.from(groups.values()).sort((a, b) => a.seriesName.localeCompare(b.seriesName)),
+      shelfBooks: standalone.sort(byTitle),
     };
-  }, [books, bookToSeries]);
+  }, [books, bookToSeries, order]);
 
   const totalWords = useMemo(() => books.reduce((sum, b) => sum + b.wordCount, 0), [books]);
 
@@ -517,7 +560,8 @@ export function LibraryView(): React.ReactElement {
     <BookCard
       key={book.slug}
       book={book}
-      volumeNumber={volumeNumber}
+      volumeNumber={volumeNumber ?? bookToSeries.get(book.slug)?.volumeNumber}
+      seriesName={order.sort === 'recent' ? bookToSeries.get(book.slug)?.seriesName : undefined}
       coverTimestamp={coverTimestamp}
       onSelect={() => void handleSelectBook(book.slug)}
       onChangeCover={() => void handleCoverClick(book.slug)}
@@ -530,7 +574,7 @@ export function LibraryView(): React.ReactElement {
   return (
     <div className="h-full overflow-y-auto bg-ne-bg0 px-16 py-[52px]">
       {/* Header */}
-      <div className="flex max-w-[1180px] items-end justify-between gap-4">
+      <div className="flex max-w-[1180px] flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-ne-serif text-[33px] font-normal tracking-[.005em] text-ne-ink">
             Your bookshelf
@@ -540,7 +584,22 @@ export function LibraryView(): React.ReactElement {
             in production
           </div>
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="Sort books" className="mr-2 flex overflow-hidden rounded-lg border border-ne-line">
+            {(['recent', 'title'] as const).map(sort => (
+              <button
+                key={sort}
+                type="button"
+                aria-pressed={order.sort === sort}
+                onClick={() => setOrder(prev => ({ ...prev, sort }))}
+                className={`px-3 py-2 text-xs font-medium transition-colors ${
+                  order.sort === sort ? 'bg-ne-brass/15 text-ne-brass-hi' : 'text-ne-ink-dim hover:bg-ne-bg2'
+                }`}
+              >
+                {sort === 'recent' ? 'Last opened' : 'A–Z'}
+              </button>
+            ))}
+          </div>
           <HeaderAction
             icon="history"
             label="Archived"
@@ -564,9 +623,9 @@ export function LibraryView(): React.ReactElement {
         <div className="mt-10 text-sm text-ne-ink-faint">Loading books…</div>
       ) : (
         <>
-          {/* Shelf — standalone books, ghost cards at grid end */}
+          {/* Shelf — all books by recency, or standalone titles in A–Z */}
           <div data-tour="library-shelf" className={`mt-[38px] ${SHELF_GRID_CLASS}`}>
-            {standaloneBooks.map((book) => renderCard(book))}
+            {shelfBooks.map((book) => renderCard(book))}
             <button onClick={() => setShowNewBookModal(true)} className={GHOST_CARD_CLASS}>
               <Icon name="plus" size={22} strokeWidth={1.6} />
               <b className="text-[13px] font-semibold">New Book</b>

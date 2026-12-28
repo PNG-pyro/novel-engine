@@ -114,6 +114,31 @@ describe('ManuscriptView', () => {
     expect(screen.getByRole('menuitem', { name: 'Copy' })).toBeEnabled();
   });
 
+  it('starts each chapter at the top and restores its own scroll position', async () => {
+    const { bridge } = renderView();
+    const first = (await screen.findByText('Opening prose.')).closest<HTMLElement>('[data-scroll-root]')!;
+    fireEvent.scroll(first, { target: { scrollTop: 435 } });
+    fireEvent.click(screen.getByText('The Burger'));
+    const second = (await screen.findByText('Burger prose.')).closest<HTMLElement>('[data-scroll-root]')!;
+    expect(second.scrollTop).toBe(0);
+    Object.defineProperty(second, 'scrollHeight', { value: 1200 });
+    fireEvent.click(screen.getByRole('button', { name: 'Scroll to bottom' }));
+    expect(second.scrollTop).toBe(1200);
+    fireEvent.click(screen.getByRole('button', { name: 'Scroll to top' }));
+    expect(second.scrollTop).toBe(0);
+    fireEvent.scroll(second, { target: { scrollTop: 123 } });
+    let resolve!: (text: string) => void;
+    vi.mocked(bridge.files.read).mockImplementationOnce(() => new Promise<string>(done => { resolve = done; }));
+    fireEvent.click(screen.getByText('Opening'));
+    expect(screen.queryByText('Burger prose.')).toBeNull();
+    await act(async () => resolve('Opening prose.'));
+    const again = (await screen.findByText('Opening prose.')).closest<HTMLElement>('[data-scroll-root]')!;
+    await waitFor(() => expect(again.scrollTop).toBe(435));
+    fireEvent.click(screen.getByText('The Burger'));
+    const burger = (await screen.findByText('Burger prose.')).closest<HTMLElement>('[data-scroll-root]')!;
+    await waitFor(() => expect(burger.scrollTop).toBe(123));
+  });
+
   it('loads another chapter when selected in the rail', async () => {
     renderView();
     await screen.findByText('Opening prose.');

@@ -16,6 +16,7 @@ function chipClass(status: BookStatus): string {
 type BookCardProps = {
   book: BookSummary;
   volumeNumber?: number;
+  seriesName?: string;
   /** Cache-busting timestamp for the cover image (bumped after cover upload). */
   coverTimestamp: number;
   onSelect: () => void;
@@ -28,6 +29,7 @@ type BookCardProps = {
 export function BookCard({
   book,
   volumeNumber,
+  seriesName,
   coverTimestamp,
   onSelect,
   onChangeCover,
@@ -196,6 +198,8 @@ export function BookCard({
 
       {/* Title */}
       <div className="mt-3 font-ne-serif text-[16.5px] font-medium text-ne-ink">{book.title}</div>
+
+      {seriesName && <div className="mt-1 truncate text-xs text-ne-ink-dim" title={seriesName}>{seriesName}</div>}
 
       {/* Status + phase */}
       <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ne-ink-dim">

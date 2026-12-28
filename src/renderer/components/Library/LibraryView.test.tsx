@@ -78,6 +78,44 @@ describe('LibraryView', () => {
     expect(screen.getByText(/2 books · 1,500 words in production/)).toBeInTheDocument();
   });
 
+  it('starts with the active book and tracks subsequent opens even in A–Z mode', async () => {
+    const gamma = makeBookSummary({ slug: 'gamma', title: 'Gamma' });
+    renderLibrary({ bridge: { books: {
+      list: vi.fn(async () => [gamma, BOOKS[1], BOOKS[0]]),
+      getActiveSlug: vi.fn(async () => 'beta'),
+    } } });
+    const titles = () => screen.getAllByText(/^(Alpha|Beta|Gamma)$/).map(el => el.textContent);
+    await waitFor(() => expect(titles()).toEqual(['Beta', 'Alpha', 'Gamma']));
+    fireEvent.click(screen.getByRole('button', { name: 'A–Z' }));
+    expect(titles()).toEqual(['Alpha', 'Beta', 'Gamma']);
+    fireEvent.click(screen.getByText('Gamma'));
+    await waitFor(() => expect(useBookStore.getState().activeSlug).toBe('gamma'));
+    fireEvent.click(screen.getByRole('button', { name: 'Last opened' }));
+    expect(titles()).toEqual(['Gamma', 'Beta', 'Alpha']);
+  });
+
+  it('remembers the open order and sort preference, including series volumes', async () => {
+    const options = { bridge: { series: { list: vi.fn(async () => [makeSeries()]) } } };
+    const view = renderLibrary(options);
+    const titles = () => screen.getAllByText(/^(Alpha|Beta)$/).map(el => el.textContent);
+    await screen.findByText('Beta');
+    expect(titles()).toEqual(['Alpha', 'Beta']);
+    fireEvent.click(screen.getByText('Beta'));
+    await waitFor(() => expect(titles()).toEqual(['Beta', 'Alpha']));
+    expect(screen.getByText('Vol. 1')).toBeInTheDocument();
+    expect(screen.getByText('The Saga')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'A–Z' }));
+    expect(titles()).toEqual(['Alpha', 'Beta']);
+    view.unmount();
+
+    useBookStore.setState({ activeSlug: '' });
+    renderLibrary(options);
+    await screen.findByText('1 volume');
+    expect(screen.getByRole('button', { name: 'A–Z' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Last opened' }));
+    expect(titles()).toEqual(['Beta', 'Alpha']);
+  });
+
   it('selecting a book activates it and navigates to the workspace', async () => {
     const { bridge } = renderLibrary();
 
@@ -165,6 +203,7 @@ describe('LibraryView', () => {
       bridge: { series: { list: vi.fn(async () => [makeSeries()]) } },
     });
 
+    fireEvent.click(screen.getByRole('button', { name: 'A–Z' }));
     expect(await screen.findByText('The Saga')).toBeInTheDocument();
     expect(screen.getByText('1 volume')).toBeInTheDocument();
     expect(screen.getByText('Vol. 1')).toBeInTheDocument();

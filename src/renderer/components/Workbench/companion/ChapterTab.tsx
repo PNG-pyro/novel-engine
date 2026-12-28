@@ -1,3 +1,4 @@
+import { ChapterScrollButtons } from '../../common/ChapterScrollButtons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useBookStore } from '../../../stores/bookStore';
 import { useDashboardStore } from '../../../stores/dashboardStore';
@@ -244,7 +245,7 @@ export function ChapterTab(): React.ReactElement {
     <div className="flex min-h-0 flex-1 flex-col">
       {activeSlug && <UnsavedTextBanner bookSlug={activeSlug} />}
       {/* Chapter select + scrubber */}
-      <div className="flex shrink-0 items-center gap-3 border-b border-ne-line-soft px-3 py-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-ne-line-soft px-3 py-2">
         <select
           value={selected ?? ''}
           onChange={(e) => setSelected(e.target.value)}
@@ -275,7 +276,7 @@ export function ChapterTab(): React.ReactElement {
           ))}
         </div>
         {/* Reader / Editor / RAW, centered in the free space between the dots and History */}
-        <div className="flex min-w-0 flex-1 justify-center">
+        <div className="flex min-w-fit flex-1 justify-center">
           <div className="flex shrink-0 overflow-hidden rounded-[7px] border border-ne-line" role="group" aria-label="Chapter view">
             {MODES.map((option) => (
               <button
@@ -291,6 +292,7 @@ export function ChapterTab(): React.ReactElement {
             ))}
           </div>
         </div>
+        <ChapterScrollButtons viewRef={viewRef} book={activeSlug} path={selected} mode={mode} />
         {selected && !error && (
           <button
             onClick={() => setHistoryPath(`chapters/${selected}/draft.md`)}
@@ -328,7 +330,7 @@ export function ChapterTab(): React.ReactElement {
         />
       ) : (
         /* Typeset draft */
-        <div data-scroll-root className="min-h-0 flex-1 overflow-y-auto px-8 py-6 pb-14">
+        <div key={`${activeSlug}:${selected}`} data-scroll-root className="min-h-0 flex-1 overflow-y-auto px-8 py-6 pb-14">
           {error ? (
             <div className="pt-8 text-center text-sm text-ne-ink-faint">
               No draft yet for {selected ? chapterLabel(selected) : 'this chapter'}.

@@ -625,3 +625,15 @@ In `src/renderer/components/Manuscript/ManuscriptView.tsx`, `ReaderProse` uses `
 ### Manuscript chapter list and titles
 
 `ManuscriptView` and `WorkspaceView` share `common/CollapsibleSidebar.tsx`. Each sidebar keeps its children mounted. The chapter list saves visibility under `novel-engine:chapter-rail-collapsed` independently of the pipeline. Reader and Editor display the chapter list title beside the body chapter number, outside the prose and its Select All range.
+
+### Chapter scroll positions
+
+`common/ChapterScrollButtons.tsx` provides top and bottom controls in Manuscript and the Workspace Chapter tab. Each mounted pane records offsets by book, file and mode in memory. A chapter change mounts a fresh Reader scroll container. Restoration waits for prose or the RAW textarea and accounts for the editor ribbon. Switching modes within a chapter still uses paragraph anchors. Full book uses the same controls without recording offsets against individual chapters.
+
+### Library ordering
+
+`LibraryView` records active book changes as a most-recent-first list of slugs. The list and selected sort are stored locally under `novel-engine:library-order`. Last opened shows one shelf, including series names and volume numbers in `BookCard`. Unranked books follow in title order. A–Z sorts standalone titles and series names while retaining volume order within each series.
+
+### Custom appearance
+
+`Settings/AppearanceSection.tsx` previews edits with `ColorPicker.tsx` before saving through the settings store. `util/themeColors.ts` derives surface, text, line and accent CSS properties. `useTheme.ts` applies them to the document root when the palette or active mode changes. Auto listens for system changes. Removing an override restores the stylesheet defaults.

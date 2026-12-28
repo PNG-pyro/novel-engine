@@ -1,3 +1,4 @@
+import { themeTokens } from '../util/themeColors';
 import { useEffect } from 'react';
 import { useSettingsStore } from '../stores/settingsStore';
 
@@ -8,6 +9,7 @@ import { useSettingsStore } from '../stores/settingsStore';
  */
 export function useTheme(): void {
   const theme = useSettingsStore((s) => s.settings?.theme ?? 'dark');
+  const colors = useSettingsStore((s) => s.settings?.themeColors);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -15,6 +17,10 @@ export function useTheme(): void {
     const applyTheme = (isDark: boolean) => {
       root.classList.toggle('dark', isDark);
       root.style.colorScheme = isDark ? 'dark' : 'light';
+      for (const [token, value] of Object.entries(themeTokens(isDark ? 'dark' : 'light', colors))) {
+        if (value) root.style.setProperty(token, value);
+        else root.style.removeProperty(token);
+      }
     };
 
     if (theme === 'dark') {
@@ -34,5 +40,5 @@ export function useTheme(): void {
     const handler = (e: MediaQueryListEvent) => applyTheme(e.matches);
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
-  }, [theme]);
+  }, [theme, colors]);
 }

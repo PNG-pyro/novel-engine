@@ -2652,3 +2652,51 @@ Agent replies scroll into view until their first line reaches the top. Readers c
 - `MessageList.tsx`, `MessageBubble.tsx`, `StreamingMessage.tsx` and `ChatModal.tsx` — Bound automatic scrolling to the current reply.
 - `PitchRoomView.tsx`, `HelperMessageList.tsx` and `RevisionSessionPanel.tsx` — Use the same behavior in supporting chats.
 - `MessageList.test.tsx` — Exercise growth, completion, manual scrolling and sending the next message.
+
+## [2026-12-27] — Remember reading positions by chapter
+
+### Summary
+
+Manuscript and the Workspace Chapter tab remember a separate position for each chapter while open. Their toolbars now include arrows to jump to the top or bottom.
+
+### Added
+- `src/renderer/components/common/ChapterScrollButtons.tsx` — Shared scroll controls and per-pane position memory.
+
+### Changed
+- `src/renderer/components/Manuscript/ManuscriptView.tsx` and `src/renderer/components/Workbench/companion/ChapterTab.tsx` — Mount separate chapter scroll containers and expose the arrows in both toolbars.
+- `src/renderer/components/common/ProseViewer.tsx` — Keep the previous file out of a newly selected chapter while it loads.
+- `ManuscriptView.test.tsx` and `ChapterTab.test.tsx` — Cover chapter switching, delayed loading, RAW and both arrows.
+
+### Migration Notes
+None.
+
+## [2026-12-27] — Sort the Library by last opened or title
+
+### Summary
+
+The Library defaults to Last opened and remembers the chosen order on this device. Opening history begins with the active book. Books without history appear alphabetically.
+
+### Changed
+- `src/renderer/components/Library/LibraryView.tsx` — Added the ordering toggle and local opening history.
+- `src/renderer/components/Library/BookCard.tsx` — Shows series names on the combined shelf.
+- `src/renderer/components/Library/LibraryView.test.tsx` — Covers initial order, switching books, series grouping and saved preferences.
+
+### Migration Notes
+None.
+
+## [2026-12-27] — Custom Light and Dark colors
+
+### Summary
+
+Appearance now offers separate background and accent colors for Light and Dark. Auto follows system changes with the saved palettes.
+
+### Added
+- `src/renderer/components/Settings/AppearanceSection.tsx` and `ColorPicker.tsx` — Color circles, HSV sliders, hex input, preview, contrast hints and per-mode resets.
+- `src/renderer/util/themeColors.ts` — Derives theme colors from saved preferences.
+- `src/renderer/components/Settings/AppearanceSection.test.tsx` — Covers editing, reset and system changes.
+
+### Changed
+- `src/domain/types.ts`, `src/renderer/hooks/useTheme.ts` and `src/renderer/components/Settings/SettingsView.tsx` — Persist and apply optional palettes.
+
+### Migration Notes
+Existing settings continue to use the original colors.
