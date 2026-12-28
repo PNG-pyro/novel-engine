@@ -15,7 +15,7 @@ import type {
 } from '@domain/types';
 import { AGENT_REGISTRY } from '@domain/constants';
 import { ContextBuilder } from './ContextBuilder';
-import { modelForAgent } from '@domain/agentModels';
+import { modelForAgent, settingsForBook } from '@domain/agentModels';
 
 type GenerationStep = {
   label: string;
@@ -83,7 +83,7 @@ export class SourceGenerationService implements ISourceGenerationService {
 
     onProgress({ type: 'started', steps });
 
-    const appSettings = await this.settings.load();
+    const appSettings = settingsForBook(await this.settings.load(), bookSlug);
     const contextBuilder = new ContextBuilder();
 
     for (let i = 0; i < GENERATION_STEPS.length; i++) {

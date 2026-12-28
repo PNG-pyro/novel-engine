@@ -714,3 +714,7 @@ IDatabaseService exposes readProjectHistory, hasProjectHistory and restoreProjec
 ### Shared folder
 
 AppSettings has optional syncFolder, syncAuthor and syncStatus fields. IDatabaseService.restoreProjectHistory can replace an existing book inside the import transaction when invoked by sync.
+
+### Book model defaults
+
+`AppSettings.bookModels` optionally maps book slugs to model IDs. `settingsForBook` in `src/domain/agentModels.ts` applies the book default without mutating the saved settings. `modelForAgent` then applies explicit agent choices.

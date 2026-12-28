@@ -444,6 +444,8 @@ export type AppSettings = {
    * model for Ghostlight's first reads). Agents not listed use the primary.
    */
   agentModels?: Partial<Record<CreativeAgentName, string>>;
+  /** Primary model overrides by book slug, below explicit agent choices. */
+  bookModels?: Record<string, string>;
   // Guided tour completion tracking
   completedTours: TourId[];             // which tours the user has finished
   // Saved prompt library

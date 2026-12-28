@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
 import type { PipelinePhase, PipelinePhaseId, PhaseStatus } from '@domain/types';
 import { BookCard } from './BookCard';
 import { usePipelineStore } from '../../stores/pipelineStore';
@@ -7,7 +7,11 @@ import { renderApp } from '../../../test/renderWithState';
 import { resetStoresBeforeEach } from '../../../test/resetStores';
 import { makeBookSummary } from '../../../test/novelEngineMock';
 
-resetStoresBeforeEach(usePipelineStore);
+import { DEFAULT_SETTINGS } from '@domain/constants';
+import { useSettingsStore } from '../../stores/settingsStore';
+import { useProviderStore } from '../../stores/providerStore';
+
+resetStoresBeforeEach(usePipelineStore, useSettingsStore, useProviderStore);
 
 function phase(id: string, status: PhaseStatus): PipelinePhase {
   return { id: id as PipelinePhaseId, label: id, agent: null, status, description: '' };
@@ -36,6 +40,27 @@ function renderCard(
 }
 
 describe('BookCard', () => {
+  it('sets and clears a book default without opening the book or changing other choices', async () => {
+    const settings = { ...DEFAULT_SETTINGS, bookModels: { other: 'opus' } };
+    useSettingsStore.setState({ settings });
+    const { bridge, handlers } = renderCard();
+    vi.mocked(bridge.providers.list).mockResolvedValue(settings.providers);
+    vi.mocked(bridge.settings.load).mockResolvedValueOnce({
+      ...settings, bookModels: { other: 'opus', 'test-book': 'sonnet' },
+    }).mockResolvedValue(settings);
+    fireEvent.click(screen.getByTitle('Book actions'));
+    await screen.findByRole('option', { name: 'Claude Sonnet' });
+    fireEvent.change(screen.getByLabelText('Book default model'), { target: { value: 'sonnet' } });
+    await waitFor(() => expect(screen.queryByRole('combobox')).toBeNull());
+    expect(screen.getByText('Claude Sonnet')).toBeInTheDocument();
+    expect(bridge.settings.update).toHaveBeenCalledWith({ bookModels: { other: 'opus', 'test-book': 'sonnet' } });
+    fireEvent.click(screen.getByTitle('Book actions'));
+    fireEvent.change(screen.getByLabelText('Book default model'), { target: { value: '' } });
+    await waitFor(() => expect(screen.queryByText('Claude Sonnet')).toBeNull());
+    expect(bridge.settings.update).toHaveBeenLastCalledWith({ bookModels: { other: 'opus' } });
+    expect(handlers.onSelect).not.toHaveBeenCalled();
+  });
+
   it('renders title, status chip, and word count; no phase text without cache', () => {
     renderCard();
 

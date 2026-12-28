@@ -2561,3 +2561,44 @@ None
 
 - Opt in under Settings → Profile to exchange versioned project ZIPs at startup and quit. Optionally include the author name and profile.
 - Check content hashes, preserve previous copies, and prompt before resolving divergent changes. Tests cover two independent libraries, offline edits, broken downloads and history rollback.
+
+## [2026-12-27] — Select All in Manuscript Reader
+
+### Summary
+
+Right-clicking prose lets readers select the whole chapter or assembled book without scrolling.
+
+### Changed
+- `src/renderer/components/Manuscript/ManuscriptView.tsx` — Scoped Select All and Copy to Reader prose.
+- `src/renderer/components/Manuscript/ManuscriptView.test.tsx` — Checks selection scope and Copy availability.
+
+### Migration Notes
+None.
+
+## [2026-12-27] — Per-book model defaults
+
+### Summary
+
+Writers can choose a model in the Library for each book. Explicit agent choices and secondary audit routing retain priority.
+
+### Changed
+- `src/domain/types.ts` and `src/domain/agentModels.ts` — Added optional book model settings and per-request resolution.
+- `src/application/` — Applied the book default in chat, multi-call work, source generation, revision queues, audits and motif normalization.
+- `src/renderer/components/Library/BookCard.tsx` and `src/renderer/components/Settings/ModelSelectionSection.tsx` — Added the picker, card label and settings guidance.
+- `agentModels.test.ts`, `ChatService.test.ts` and `BookCard.test.tsx` cover priority, switching and clearing overrides.
+
+### Migration Notes
+None.
+
+## [2026-12-27] — Collapsible Workspace pipeline
+
+### Summary
+
+An arrow on the pipeline divider hides or restores the steps. Workspace remembers the choice independently of the sidebar width.
+
+### Changed
+- `src/renderer/components/Workbench/WorkspaceView.tsx` — Added the accessible toggle and persisted visibility preference.
+- `src/renderer/components/Workbench/WorkspaceView.test.tsx` — Checks hiding, reopening, persistence and phase selection.
+
+### Migration Notes
+None.

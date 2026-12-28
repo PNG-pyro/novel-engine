@@ -65,7 +65,7 @@ import { MultiCallOrchestrator } from './MultiCallOrchestrator';
 import { StreamManager } from './StreamManager';
 import { resolveThinkingBudget } from './thinkingBudget';
 import { announcesFileChange, claimsFileChange, hasLeakedToolCall, NO_FILES_CHANGED_NOTE } from '@domain/fileChangeClaims';
-import { modelForAgent } from '@domain/agentModels';
+import { modelForAgent, settingsForBook } from '@domain/agentModels';
 import { HOT_TAKE_START_MESSAGE, deliveredHotTake, hotTakeDiscussion, hotTakeHandoff } from '@domain/hotTakeDiscussion';
 import { readerCoverNote } from '@domain/readerCover';
 import { markupHandoffMode } from '@domain/markup';
@@ -198,7 +198,7 @@ export class ChatService implements IChatService {
 
     // Step 1–2: exactly the model the writer chose for this agent (never a
     // silent substitute), and its provider must be up.
-    const appSettings = await this.settings.load();
+    const appSettings = settingsForBook(await this.settings.load(), bookSlug);
     let effectiveModel: string;
     let chosenProvider: IModelProvider | null;
     try {
@@ -1320,7 +1320,7 @@ export class ChatService implements IChatService {
       return { conversationId: params.conversationId ?? '' };
     }
 
-    const appSettings = await this.settings.load();
+    const appSettings = settingsForBook(await this.settings.load(), bookSlug);
     const agent = await this.agents.load('Lumen');
     const lumenModel = modelForAgent(appSettings, 'Lumen');
 

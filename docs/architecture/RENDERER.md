@@ -607,3 +607,15 @@ LibraryView connects BookCard’s Export project ZIP action and ImportChoiceModa
 ### Folder sync
 
 Settings → Profile contains SyncSection. Choosing a folder defaults author sharing to off. Users can change folders, opt into author transfer, see sync status or disable synchronization without removing shared files.
+
+### Manuscript Reader selection
+
+In `src/renderer/components/Manuscript/ManuscriptView.tsx`, `ReaderProse` uses `ActionMenu` for Copy and Select All. A DOM range covers the rendered chapter or assembled book, excluding navigation and controls. Copy restores the selected range after menu interaction.
+
+### Book model defaults
+
+`Library/BookCard.tsx` lists enabled primary providers in the book actions menu. Choosing App default removes the slug from `bookModels` through the settings store. The card shows a distinct model under the word count. Writing settings explain agent precedence.
+
+### Workspace pipeline visibility
+
+`Workbench/WorkspaceView.tsx` keeps `PipelineSpine` mounted while hidden to preserve its scroll position and resize state. The divider button stays available on the left edge. The local storage key `novel-engine:pipeline-spine-collapsed` stores visibility across books and sessions, independently of the saved width.

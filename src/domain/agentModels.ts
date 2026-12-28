@@ -1,5 +1,11 @@
 import type { AgentName, AppSettings, CreativeAgentName } from './types';
 
+/** Resolve per request so concurrent books never change each other's settings. */
+export function settingsForBook<T extends Pick<AppSettings, 'model' | 'bookModels'>>(settings: T, slug: string): T {
+  const model = settings.bookModels?.[slug];
+  return typeof model === 'string' && model ? { ...settings, model } : settings;
+}
+
 /**
  * The model an agent's calls go to: the one chosen for that agent in the
  * Writing settings, or the primary model. Only the creative agents

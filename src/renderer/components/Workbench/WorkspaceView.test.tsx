@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import type { PipelinePhase } from '@domain/types';
 import { PIPELINE_PHASES } from '@domain/constants';
 import { WorkspaceView } from './WorkspaceView';
@@ -37,6 +37,26 @@ function makePhases(activeIdx: number): PipelinePhase[] {
 }
 
 describe('WorkspaceView', () => {
+  it('hides the pipeline, remembers the choice and restores the same phase', () => {
+    usePipelineStore.setState({ phases: makePhases(0) });
+    useWorkspaceStore.setState({ selectedPhaseId: 'scaffold' });
+    const view = renderApp(<WorkspaceView />);
+    const hide = screen.getByRole('button', { name: 'Hide pipeline steps' });
+    const pipeline = document.getElementById('workspace-pipeline');
+    expect(pipeline).toBeVisible();
+    fireEvent.click(hide);
+    expect(pipeline).not.toBeVisible();
+    expect(screen.getByText('Unlocks after Story Pitch')).toBeVisible();
+    view.unmount();
+
+    renderApp(<WorkspaceView />);
+    const show = screen.getByRole('button', { name: 'Show pipeline steps' });
+    expect(show).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(show);
+    expect(document.getElementById('workspace-pipeline')).toBeVisible();
+    expect(useWorkspaceStore.getState().selectedPhaseId).toBe('scaffold');
+  });
+
   it('shows the no-book hint when no pipeline is loaded', () => {
     renderApp(<WorkspaceView />);
 

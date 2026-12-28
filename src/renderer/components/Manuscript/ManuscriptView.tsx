@@ -1,3 +1,4 @@
+import { ActionMenu, useActionMenu } from '../common/ActionMenu';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { normalizeBookPath } from '@domain/bookPaths';
 import type { ManuscriptAssembly } from '@domain/types';
@@ -552,7 +553,7 @@ export function ManuscriptView(): React.ReactElement {
             ) : (
               <>
                 {chapterLabel}
-                <ProseViewer content={chapterFile.content} wide />
+                <ReaderProse content={chapterFile.content} />
               </>
             )}
           </div>
@@ -567,7 +568,7 @@ export function ManuscriptView(): React.ReactElement {
             ) : assembly.chapterCount === 0 ? (
               <div className="pt-8 text-center text-sm text-ne-ink-faint">No chapter drafts found yet.</div>
             ) : (
-              <ProseViewer content={bookMarkdown} wide />
+              <ReaderProse content={bookMarkdown} />
             )}
           </div>
         )}
@@ -627,6 +628,64 @@ export function ManuscriptView(): React.ReactElement {
           bookSlug={activeSlug}
           filePath={draftPath}
           onClose={() => setShowHistoryModal(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function ReaderProse({ content }: { content: string }) {
+  const menu = useActionMenu();
+  const prose = useRef<HTMLDivElement>(null);
+  const saved = useRef<Range | null>(null);
+
+  function select(range: Range) {
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  }
+
+  return (
+    <div
+      ref={prose}
+      onContextMenu={(event) => {
+        // Clicking a menu button can collapse the original selection.
+        const selection = window.getSelection();
+        const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+        saved.current = range && event.currentTarget.contains(range.commonAncestorContainer)
+          && range.toString().trim() ? range.cloneRange() : null;
+        menu.triggerProps.onContextMenu(event);
+      }}
+    >
+      <ProseViewer content={content} wide />
+      {menu.anchor && (
+        <ActionMenu
+          label="Reader actions"
+          anchor={menu.anchor}
+          onClose={menu.close}
+          items={[
+            {
+              id: 'copy',
+              label: 'Copy',
+              disabled: !saved.current,
+              onSelect: () => {
+                if (!saved.current) return;
+                select(saved.current);
+                // Keep Chromium's formatted and plain-text clipboard formats.
+                document.execCommand('copy');
+              },
+            },
+            {
+              id: 'select-all',
+              label: 'Select All',
+              onSelect: () => {
+                if (!prose.current) return;
+                const range = document.createRange();
+                range.selectNodeContents(prose.current);
+                select(range);
+              },
+            },
+          ]}
         />
       )}
     </div>

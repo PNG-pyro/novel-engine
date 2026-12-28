@@ -327,6 +327,17 @@ describe('sendMessage — happy path', () => {
     expect(h.provider.calls[before].model).toBe(MODEL);
   });
 
+  it('uses the book default for a new turn in an existing conversation', async () => {
+    h = makeHarness({ registryModels: [MODEL, 'book-model'] });
+    const chat = await newConversation();
+    for (const model of ['book-model', MODEL]) {
+      await h.settings.update({ bookModels: model === MODEL ? {} : { 'test-book': model } });
+      h.provider.scriptNext([{ type: 'done', inputTokens: 0, outputTokens: 0, thinkingTokens: 0, filesTouched: {} }]);
+      await send(chat);
+      expect(h.provider.calls.at(-1)?.model).toBe(model);
+    }
+  });
+
   it('sends nothing, and says why, when the chosen model is unavailable (never a substitute)', async () => {
     h = makeHarness({ registryModels: ['other-model'] });
     const conversationId = await newConversation();

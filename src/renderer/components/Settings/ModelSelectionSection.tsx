@@ -226,7 +226,7 @@ export function ModelSelectionSection({ onOpenProviders, primaryOnly = false }: 
         <div>
           <h4 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Primary Model</h4>
           <p className="mt-0.5 text-xs text-zinc-500">
-            Used for all agent sessions, chat, revision queue, and hot-take reads, except agents given their own model below.
+            Set a different default for a book from its ⋯ menu in the Library. An agent’s own model takes priority over both defaults.
             Switch on a provider to see its models.
           </p>
         </div>

@@ -21,7 +21,7 @@ import {
 } from '@domain/constants';
 import { resolveThinkingBudget } from './thinkingBudget';
 import { checkFailedNote, checkFailureReason, fixFailedNote, formatStyleCheck, styleCheckLabel } from '@domain/chapterCheck';
-import { modelForAgent } from '@domain/agentModels';
+import { modelForAgent, settingsForBook } from '@domain/agentModels';
 
 /** Shown in the chat in place of the check's JSON while the report is written. */
 export const WRITING_UP_LINE = 'Writing up the findings…';
@@ -57,8 +57,8 @@ export class AuditService implements IAuditService {
    * model is registered by an available provider. Fall back to the primary
    * model if the secondary choice is missing or no longer available.
    */
-  private async resolveAuditModel(): Promise<{ model: string; maxTokens: number }> {
-    const appSettings = await this.settings.load();
+  private async resolveAuditModel(bookSlug: string): Promise<{ model: string; maxTokens: number }> {
+    const appSettings = settingsForBook(await this.settings.load(), bookSlug);
 
     if (appSettings.secondaryModel && this.providers.getProviderForModel(appSettings.secondaryModel)) {
       return { model: appSettings.secondaryModel, maxTokens: VERITY_AUDIT_MAX_TOKENS };
@@ -147,7 +147,7 @@ export class AuditService implements IAuditService {
     // What each failed try left behind, kept on the failure note so it can be looked at.
     const leftovers: string[] = [];
     try {
-      const { model: auditModel, maxTokens: auditMaxTokens } = await this.resolveAuditModel();
+      const { model: auditModel, maxTokens: auditMaxTokens } = await this.resolveAuditModel(bookSlug);
       onEvent({ type: 'callStart', agentName: 'Verity', model: auditModel, bookSlug });
       onEvent({ type: 'status', message: `Auditing ${chapterSlug} for voice/style violations…` });
 
@@ -354,7 +354,7 @@ export class AuditService implements IAuditService {
   }): Promise<void> {
     const { bookSlug, chapterSlug, auditResult, conversationId, sessionId, onEvent } = params;
 
-    const appSettings = await this.settings.load();
+    const appSettings = settingsForBook(await this.settings.load(), bookSlug);
     const thinkingBudget = resolveThinkingBudget(appSettings, AGENT_REGISTRY.Verity.thinkingBudget);
 
     const fixResolved = await this.providers.requireModel(modelForAgent(appSettings, 'Verity'));
@@ -477,7 +477,8 @@ export class AuditService implements IAuditService {
     sessionId: string;
   }): Promise<void> {
     // Lumen runs the motif audit, on its own model if the writer chose one.
-    const appSettings = { ...params.appSettings, model: modelForAgent(await this.settings.load(), 'Lumen') };
+    const saved = settingsForBook(await this.settings.load(), params.bookSlug);
+    const appSettings = { ...params.appSettings, model: modelForAgent(saved, 'Lumen') };
     params = { ...params, appSettings };
 
     const activeProvider = this.providers.getProviderForModel(appSettings.model)

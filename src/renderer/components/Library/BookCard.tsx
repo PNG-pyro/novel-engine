@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { BookStatus, BookSummary } from '@domain/types';
 import { usePipelineStore } from '../../stores/pipelineStore';
+import { resolveProviderActivation } from '@domain/providerActivation';
+import { useProviderStore } from '../../stores/providerStore';
+import { useSettingsStore } from '../../stores/settingsStore';
 import { Icon } from '../common/Icon';
 
 function chipClass(status: BookStatus): string {
@@ -34,6 +37,21 @@ export function BookCard({
 }: BookCardProps): React.ReactElement {
   const cacheEntry = usePipelineStore((s) => s.cache[book.slug]);
   const [coverError, setCoverError] = useState(false);
+  const settings = useSettingsStore((s) => s.settings);
+  const providers = useProviderStore((s) => s.providers);
+  const chosen = settings?.bookModels?.[book.slug] ?? '';
+  const modelLabel = (id: string) => (providers.length ? providers : settings?.providers ?? []).flatMap((p) => p.models).find((m) => m.id === id)?.label ?? id;
+  const primary = settings ? resolveProviderActivation(settings).primary : [];
+  const available = providers.filter((p) => primary.includes(p.id) && p.enabled && p.models.length);
+
+  async function chooseModel(id: string) {
+    const bookModels = { ...useSettingsStore.getState().settings?.bookModels };
+    if (id) bookModels[book.slug] = id;
+    else delete bookModels[book.slug];
+    await useSettingsStore.getState().update({ bookModels });
+    setMenuOpen(false);
+  }
+
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -58,7 +76,7 @@ export function BookCard({
       tabIndex={0}
       onClick={onSelect}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.currentTarget === e.target && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
           onSelect();
         }
@@ -70,6 +88,7 @@ export function BookCard({
         <button
           onClick={(e) => {
             e.stopPropagation();
+            if (!menuOpen) void useProviderStore.getState().load();
             setMenuOpen((v) => !v);
           }}
           title="Book actions"
@@ -88,7 +107,7 @@ export function BookCard({
                 setMenuOpen(false);
               }}
             />
-            <div className="absolute right-0 top-7 z-20 w-36 rounded-lg border border-ne-line bg-ne-bg1 py-1 shadow-xl">
+            <div className="absolute right-0 top-7 z-20 w-56 rounded-lg border border-ne-line bg-ne-bg1 py-1 shadow-xl">
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -99,6 +118,29 @@ export function BookCard({
               >
                 Book info
               </button>
+              {settings && (
+                <label
+                  className="block px-3 py-2 text-xs text-ne-ink-dim"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Book default model
+                  <select
+                    className="mt-1 block w-full rounded border border-ne-line bg-ne-bg2 p-1 text-ne-ink"
+                    value={chosen}
+                    onChange={(e) => void chooseModel(e.target.value)}
+                  >
+                    <option value="">App default ({modelLabel(settings.model)})</option>
+                    {chosen && !available.some((p) => p.models.some((m) => m.id === chosen)) && (
+                      <option value={chosen} disabled>{chosen} (unavailable)</option>
+                    )}
+                    {available.map((provider) => (
+                      <optgroup key={provider.id} label={provider.name}>
+                        {provider.models.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+                      </optgroup>
+                    ))}
+                  </select>
+                </label>
+              )}
               {onExport && (
                 <button
                   onClick={(e) => {
@@ -190,6 +232,11 @@ export function BookCard({
           {isComplete ? 'Open →' : 'Resume →'}
         </span>
       </div>
+      {chosen && chosen !== settings?.model && (
+        <div className="mt-1 truncate text-[11px] text-ne-brass-hi" title={chosen}>
+          {modelLabel(chosen)}
+        </div>
+      )}
     </div>
   );
 }

@@ -29,7 +29,7 @@ import {
 } from '@domain/constants';
 import { rewriteChapterRefs } from '@domain/chapterLayout';
 import { ContextBuilder } from './ContextBuilder';
-import { modelForAgent } from '@domain/agentModels';
+import { modelForAgent, settingsForBook } from '@domain/agentModels';
 
 // ── Cache types ──────────────────────────────────────────────────────
 
@@ -350,7 +350,7 @@ export class RevisionQueueService implements IRevisionQueueService {
         console.log('[RevisionQueue] No valid cache or matching state file found. Parsing with Wrangler.');
       }
 
-      const wranglerSettings = await this.settings.load();
+      const wranglerSettings = settingsForBook(await this.settings.load(), bookSlug);
       const wranglerThinkingBudget = wranglerSettings.enableThinking ? 4000 : undefined;
       // Use the user's configured model — never hardcode a model the account may not have access to.
       // The original intent was to use Sonnet for cost efficiency, but a hardcoded model
@@ -639,7 +639,7 @@ export class RevisionQueueService implements IRevisionQueueService {
     session.status = 'running';
 
     const verity = await this.agents.load('Verity' as AgentName);
-    const appSettings = await this.settings.load();
+    const appSettings = settingsForBook(await this.settings.load(), plan.bookSlug);
 
     // Use the user's configured model — never resolve to a specific model ID the
     // account may not have access to. The Wrangler's 'sonnet' tier designation is

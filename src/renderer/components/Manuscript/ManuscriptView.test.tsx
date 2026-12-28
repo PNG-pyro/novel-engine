@@ -85,6 +85,17 @@ describe('ManuscriptView', () => {
     expect(screen.getByText(/2,100 words/)).toBeInTheDocument();
   });
 
+  it('selects only the displayed prose and enables Copy', async () => {
+    renderView();
+    const paragraph = await screen.findByText('Opening prose.');
+    fireEvent.contextMenu(paragraph);
+    expect(screen.getByRole('menuitem', { name: 'Copy' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Select All' }));
+    expect(window.getSelection()?.toString().trim()).toBe('Opening prose.');
+    fireEvent.contextMenu(paragraph);
+    expect(screen.getByRole('menuitem', { name: 'Copy' })).toBeEnabled();
+  });
+
   it('loads another chapter when selected in the rail', async () => {
     renderView();
     await screen.findByText('Opening prose.');

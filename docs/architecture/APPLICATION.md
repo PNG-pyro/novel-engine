@@ -518,3 +518,7 @@ Key behaviors:
 - No-progress guard compares `partialText.length` and `Object.keys(allFilesTouched).length` against the previous attempt's values; resets to 0 on real progress
 - `doneEmitted` flag guards against double-emit on the natural-completion path
 - Composition root wraps the real `ProviderRegistry` after all provider registrations; the wrapper is injected into all services
+
+### Book model defaults
+
+ChatService, MultiCallOrchestrator, SourceGenerationService, RevisionQueueService, AuditService and MotifLedgerService resolve settings against the request's book slug. This keeps concurrent books independent. Chapter audits still prefer an available secondary model.

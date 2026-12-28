@@ -1,3 +1,4 @@
+import { settingsForBook } from '@domain/agentModels';
 import type { IFileSystemService, IMotifLedgerService, IProviderRegistry, ISettingsService } from '@domain/interfaces';
 import type {
   MotifLedger,
@@ -335,7 +336,7 @@ export class MotifLedgerService implements IMotifLedgerService {
       this.onNormalize?.('started');
 
       try {
-        const normalized = await this.normalizeViaCli(raw);
+        const normalized = await this.normalizeViaCli(bookSlug, raw);
         if (normalized) {
           await this.save(bookSlug, normalized);
           this.onNormalize?.('done');
@@ -394,10 +395,10 @@ export class MotifLedgerService implements IMotifLedgerService {
     }
   }
 
-  private async normalizeViaCli(rawJson: string): Promise<MotifLedger | null> {
+  private async normalizeViaCli(bookSlug: string, rawJson: string): Promise<MotifLedger | null> {
     let responseText = '';
     // Use the user's configured model — never hardcode a model the account may not have access to.
-    const appSettings = await this.settings.load();
+    const appSettings = settingsForBook(await this.settings.load(), bookSlug);
 
     await this.providers.sendMessage({
       model: appSettings.model,
