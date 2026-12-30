@@ -659,3 +659,11 @@ The Help button in the navigation rail and the Help action in Commands share the
 ### Permissions
 
 `Settings/PermissionsSection.tsx` selects a provider, edits its isolation mode and folder access, and shows installation and test results. Claude exposes command preapproval groups and validated custom command names. Both providers expose web search. Restore defaults resets the selected provider only.
+
+### Account usage notices
+
+`Layout/UsageNotices.tsx` listens while usage warnings are enabled under Appearance → Notifications. Banners are keyed by provider and usage window. Dismissal lasts until a higher threshold or a new reset window. The component removes expired notices and clears state on opt-out.
+
+### Chapter navigation
+
+`common/ChapterNavigation.tsx` places Previous and Next below the Reader scroll area in Manuscript and the Workspace Chapter tab. Each view supplies its existing selection handler and ordered chapters. Full book uses the assembled chapter order and heading links. The controls stay outside the selectable prose.

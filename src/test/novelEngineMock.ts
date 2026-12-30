@@ -12,6 +12,7 @@ import type {
   RevisionPlan,
   RevisionSession,
   UsageRecord,
+  UsageWarning,
 } from '@domain/types';
 
 /**
@@ -32,6 +33,7 @@ type NovelEngineApi = Window['novelEngine'];
 
 /** Push channels exposed by the bridge, one per `on*` subscription method. */
 export type BridgeChannel =
+  | 'usage:warning'
   | 'books:changed'
   | 'import:generationProgress'
   | 'chat:streamEvent'
@@ -458,6 +460,7 @@ export function installNovelEngineMock(overrides: BridgeOverrides = {}): NovelEn
       start: vi.fn(async () => ({ conversationId: '', callId: '' })),
     },
     usage: {
+      onWarning: vi.fn((callback: (warning: UsageWarning) => void) => subscribe('usage:warning', callback)),
       summary: vi.fn(async () => ({
         totalInputTokens: 0,
         totalOutputTokens: 0,

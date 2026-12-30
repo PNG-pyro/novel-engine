@@ -381,3 +381,7 @@ The composition root runs FolderSync after recovery and before opening a window.
 ### Local CLI isolation
 
 The main composition root injects settings into both CLI clients. Each run reads the provider's policy before spawning. The infrastructure layer constructs Bubblewrap arguments on Linux. Only policy choices cross IPC. Executable paths, workspace mounts and test fixtures stay in the main process. The Nix package links Bubblewrap and jq beside Electron under `novel-engine-tools`. The AppImage uses host tools.
+
+### CLI usage warnings
+
+The main process shares one `UsageWarnings` instance across Claude and Codex clients. It sends account usage notices directly to the application layout independently of chat streaming, book selection and agent completion notifications.

@@ -69,6 +69,22 @@ describe('ChapterTab', () => {
     expect(screen.getByRole('option', { name: 'Copyright' })).toBeInTheDocument();
   });
 
+  it('steps through the chapter list including front matter without wrapping', async () => {
+    const read = vi.fn(async (_book: string, path: string) => path);
+    renderApp(<ChapterTab />, { stores: [seedBook()], bridge: { files: { read } } });
+    await screen.findByText('chapters/02-the-burger/draft.md');
+    const previous = screen.getByRole('button', { name: 'Previous chapter' });
+    const next = screen.getByRole('button', { name: 'Next chapter' });
+    expect(next).toBeDisabled();
+    fireEvent.click(previous);
+    await screen.findByText('chapters/01-opening/draft.md');
+    fireEvent.click(previous);
+    await screen.findByText('chapters/00-0-copyright/draft.md');
+    expect(previous).toBeDisabled();
+    fireEvent.click(next);
+    await screen.findByText('chapters/01-opening/draft.md');
+  });
+
   it('remembers the scroll position across chapter switches and jumps to either end', async () => {
     const read = vi.fn(async (_book: string, path: string) => path.includes('burger') ? 'Burger.' : 'Opening.');
     renderApp(<ChapterTab />, { stores: [seedBook()], bridge: { files: { read } } });

@@ -1,3 +1,4 @@
+import type { UsageWarnings } from '../usageWarnings';
 import { cliLaunch } from '../cliSandbox';
 import { claudeCommands, permissionsFor } from '@domain/cliPermissions';
 import type { ISettingsService } from '@domain/interfaces';
@@ -45,6 +46,7 @@ export class ClaudeCodeClient implements IClaudeClient, IModelProvider {
     private booksDir: string,
     private db: IDatabaseService,
     private settings?: Pick<ISettingsService, 'load'>,
+    private usageWarnings?: UsageWarnings,
   ) {}
 
   async isAvailable(): Promise<boolean> {
@@ -511,6 +513,10 @@ export class ClaudeCodeClient implements IClaudeClient, IModelProvider {
     onEvent: (event: StreamEvent) => void,
   ): void {
     const eventType = event.type as string;
+    if (eventType === 'rate_limit_event') {
+      this.usageWarnings?.claude(event);
+      return;
+    }
 
     // === result — final summary with token usage ===
     if (eventType === 'result') {

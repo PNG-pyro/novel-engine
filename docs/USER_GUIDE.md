@@ -598,3 +598,15 @@ To validate JSON with Claude, select **Isolated**, leave other books hidden, ena
 **What remains accessible.** Both isolated modes allow network access, system runtime files, the active prompt and any book content supplied in the request. The CLI and its child processes can read the provider's sign-in file or API key. Sign-in files are read only. User configuration, desktop keyrings and token refresh may be unavailable. Some CLI installations need extra runtime files. CLI detection runs a version check outside the sandbox.
 
 Claude's checkboxes adjust command preapproval. A command can accept arbitrary arguments, and Claude's own rules may grant additional permissions. Avoid preapproving interpreters or shells. Removing deletion preapproval cannot protect writable files against other commands. Codex manages its own shell approvals. Web search controls do not disable network access.
+
+### Account usage warnings
+
+Under **Settings → Appearance → Notifications**, enable **Show Claude and Codex usage limit warnings**. This optional in-app banner stays visible across pages until dismissed or until the reported reset time. Times are local. It works independently of desktop completion notifications.
+
+Warnings start at 80% of a reported account window or when Claude issues an earlier warning. After you dismiss one, it can return at 90%, 95%, or when the limit is reached. Claude supplies limit events during its runs. During Codex runs the app also asks the local Codex CLI for account limits up to once per minute. This check sends no manuscript or chat message. If the check fails, the app tells you it could not get a reading.
+
+Availability depends on the CLI version, sign-in and plan. A large turn may exhaust a limit between updates. The warning tracks provider account usage separately from the current conversation's context size and the token totals in Statistics.
+
+### Moving between chapters
+
+Use **← Previous** and **Next →** at the bottom of the Manuscript reader or the Workspace Chapter reader. Hover over a button to see the destination. These controls stay visible with the chapter list hidden. In Full book, they jump to the corresponding heading.

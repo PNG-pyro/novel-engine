@@ -379,3 +379,7 @@ The machine-local sync-state.json maps each book slug to a revision, filename an
 The provider receives a small environment, its own API key variables if present, and a read-only credential file from the configured provider home if available. Hosts with keyring-based sign-in, token rotation, linked workspaces or nonstandard CLI installations may require additional integration. CLI detection uses ordinary version probes. The sandbox self-test suppresses credentials and checks disposable fixtures. Set `NE_TEST_BWRAP=1` with both CLIs, Bubblewrap and jq on PATH to run live tests, including nested Codex sandbox execution.
 
 `SettingsService` serializes updates and replaces the settings file atomically so concurrent detection results preserve permissions.
+
+### Account limits
+
+`usageWarnings.ts` reads Claude's `rate_limit_event` and Codex quota snapshots. During enabled Codex runs, a shared one-minute throttle bounds additional `account/rateLimits/read` requests. Each check uses a short-lived Codex app server over stdio with a 12-second timeout. It starts no thread or model turn. Isolated runs use Strict for the probe without mounting any book. Failures report unavailable limits independently of the agent stream.

@@ -141,6 +141,7 @@ Everything in `src/main/ipc/` and `src/preload/`. Thin adapter layer between app
 
 | Channel | Direction | Handler | Returns |
 |---------|-----------|---------|---------|
+| `usage:warning` | push | `usage.onWarning(callback)` | `UsageWarning` for the app-wide banner |
 | `usage:summary` | invoke | `usage.getSummary(bookSlug?)` | `UsageSummary` |
 | `usage:byConversation` | invoke | `usage.getByConversation(conversationId)` | `UsageRecord[]` |
 

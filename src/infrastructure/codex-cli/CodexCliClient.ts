@@ -1,3 +1,4 @@
+import type { UsageWarnings } from '../usageWarnings';
 import { cliLaunch } from '../cliSandbox';
 import { permissionsFor } from '@domain/cliPermissions';
 import type { ISettingsService } from '@domain/interfaces';
@@ -53,6 +54,7 @@ export class CodexCliClient implements IModelProvider {
     private booksDir: string,
     private db: IDatabaseService,
     private settings?: Pick<ISettingsService, 'load'>,
+    private usageWarnings?: UsageWarnings,
   ) {}
 
   async isAvailable(): Promise<boolean> {
@@ -436,6 +438,11 @@ export class CodexCliClient implements IModelProvider {
         cwd: launch.cwd,
       });
 
+      const stopMonitoring = this.usageWarnings?.watchCodex();
+      if (stopMonitoring) {
+        child.once('close', stopMonitoring);
+        child.once('error', stopMonitoring);
+      }
       if (conversationId) {
         this.activeProcesses.set(conversationId, child);
         if (bookSlug) this.streamBookMap.set(conversationId, bookSlug);
@@ -1073,6 +1080,7 @@ export class CodexCliClient implements IModelProvider {
       // 0.27.0 emits token_count mid-task; ending the turn there would cut
       // the UI off while the process keeps running.
       if (type === 'token_count') {
+        if (candidate.rate_limits) this.usageWarnings?.codexSnapshot(candidate.rate_limits);
         const hasDirectFields = this.getNumber(candidate, 'input_tokens') !== undefined
           || this.getNumber(candidate, 'output_tokens') !== undefined;
         const info = this.getNestedRecord(candidate, 'info');

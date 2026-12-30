@@ -433,6 +433,7 @@ export type AppSettings = {
   autoCollapseThinking: boolean;
   /** Name new chats with a short title from the model after their first reply. */
   autoTitleChats?: boolean;
+  showUsageWarnings?: boolean;
   enableNotifications: boolean; // OS notifications when agent calls complete
   checkForUpdates: boolean; // ask GitHub for a newer release when the app starts
   theme: 'light' | 'dark' | 'system';
@@ -482,6 +483,14 @@ export type UpdateCheckResult = {
 };
 
 // === Token Usage ===
+
+export type UsageWarning = {
+  provider: 'Claude' | 'Codex';
+  window: string;
+  used?: number;
+  resetsAt?: number; // Unix seconds
+  status: 'near' | 'reached' | 'unavailable' | 'clear';
+};
 
 export type UsageRecord = {
   conversationId: string;

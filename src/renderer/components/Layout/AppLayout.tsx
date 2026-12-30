@@ -1,3 +1,4 @@
+import { UsageNotices } from './UsageNotices';
 import { matchesPaletteShortcut } from '../../util/paletteShortcut';
 import { useEffect } from 'react';
 import { useViewStore } from '../../stores/viewStore';
@@ -233,6 +234,7 @@ export function AppLayout(): React.ReactElement {
     <div className="flex h-screen w-screen flex-col bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
       <TitleBar />
       <UpdateNotice />
+      <UsageNotices />
       <StreamManager />
       <BookDataManager />
       <div className="flex min-h-0 flex-1 overflow-hidden">

@@ -45,6 +45,7 @@ import type {
   StreamEvent,
   StreamSessionRecord,
   UsageRecord,
+  UsageWarning,
   UsageSummary,
   ModelInfo,
   ProviderConfig,
@@ -442,6 +443,11 @@ const api = {
 
   // Usage
   usage: {
+    onWarning: (callback: (warning: UsageWarning) => void) => {
+      const handler = (_: Electron.IpcRendererEvent, warning: UsageWarning) => callback(warning);
+      ipcRenderer.on('usage:warning', handler);
+      return () => { ipcRenderer.removeListener('usage:warning', handler); };
+    },
     summary: (bookSlug?: string): Promise<UsageSummary> =>
       ipcRenderer.invoke('usage:summary', bookSlug),
     byConversation: (conversationId: string): Promise<UsageRecord[]> =>

@@ -238,6 +238,15 @@ function NotificationsSection(): React.ReactElement {
       <HelpText>
         Get notified when a chat response, build, or revision session completes while the app is in the background
       </HelpText>
+      <label className="flex cursor-pointer items-center gap-3 text-sm text-ne-ink">
+        <input type="checkbox" className="h-4 w-4 accent-ne-brass" checked={settings?.showUsageWarnings ?? false}
+          onChange={e => void update({ showUsageWarnings: e.target.checked })} />
+        Show Claude and Codex usage limit warnings
+      </label>
+      <HelpText>
+        Show an in-app banner at 80% of a reported account limit or when Claude warns you. During Codex runs,
+        Novel Engine checks account limits through the CLI up to once a minute. Availability depends on your plan and CLI version.
+      </HelpText>
     </section>
   );
 }

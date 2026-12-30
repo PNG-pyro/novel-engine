@@ -1,3 +1,4 @@
+import { UsageWarnings } from '@infra/usageWarnings';
 import { FolderSync } from '@infra/folderSync';
 import { app, dialog, BrowserWindow, ipcMain, nativeTheme, protocol, net, shell } from 'electron';
 import path from 'node:path';
@@ -519,7 +520,12 @@ async function initializeApp(): Promise<void> {
   db = new DatabaseService(dbPath);
   const agents = new AgentService(agentsDir, agentsSourceDir);
   const fs = new FileSystemService(booksDir, userDataPath);
-  const claudeClient = new ClaudeCodeClient(booksDir, db, settings);
+  const usageWarnings = new UsageWarnings(settings, booksDir, warning => {
+    if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
+      mainWindow.webContents.send('usage:warning', warning);
+    }
+  });
+  const claudeClient = new ClaudeCodeClient(booksDir, db, settings, usageWarnings);
 
   // 3b. Initialize provider registry
   const providerRegistry = new ProviderRegistry(settings);
@@ -565,7 +571,7 @@ async function initializeApp(): Promise<void> {
 
   // Codex CLI
   const savedCodexConfig = appSettings.providers.find(p => p.id === CODEX_CLI_PROVIDER_ID);
-  const codexClient = new CodexCliClient(booksDir, db, settings);
+  const codexClient = new CodexCliClient(booksDir, db, settings, usageWarnings);
   const codexBaseConfig = savedCodexConfig
     ?? BUILT_IN_PROVIDER_CONFIGS.find(p => p.id === CODEX_CLI_PROVIDER_ID)!;
   providerRegistry.registerProvider(codexClient, {

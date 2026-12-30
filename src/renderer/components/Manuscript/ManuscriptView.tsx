@@ -1,4 +1,5 @@
 import { ChapterScrollButtons } from '../common/ChapterScrollButtons';
+import { ChapterNavigation } from '../common/ChapterNavigation';
 import { CollapsibleSidebar } from '../common/CollapsibleSidebar';
 import { ActionMenu, useActionMenu } from '../common/ActionMenu';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -233,6 +234,10 @@ export function ManuscriptView(): React.ReactElement {
     if (mode !== 'reader' || scope !== 'book' || !assembly || !bookRef.current) return;
     const headings = bookRef.current.querySelectorAll<HTMLElement>('h1[data-chapter-index]');
     if (!headings.length) return;
+    // On entering Full book, align the page with the chapter used by the footer.
+    const start = assembly.chapters.findIndex(c => c.slug === selectedSlug);
+    if (start > 0) headings[start]?.scrollIntoView({ block: 'start' });
+    if (start < 0 && assembly.chapters.length) setSelectedSlug(assembly.chapters[0].slug);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -614,6 +619,13 @@ export function ManuscriptView(): React.ReactElement {
           ) : (
             <div className="flex flex-1 items-center justify-center text-sm text-ne-ink-faint">Select a chapter to edit</div>
           ))}
+        {mode === 'reader' && (
+          <ChapterNavigation
+            chapters={scope === 'book' ? assembly?.chapters ?? [] : chapters}
+            selected={selectedSlug}
+            onSelect={handleSelectChapter}
+          />
+        )}
         </div>
         {markupShowing && (
           <MarkupPanel

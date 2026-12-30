@@ -2792,3 +2792,29 @@ Settings → Permissions controls each CLI independently. Standard preserves exi
 ### Changed
 - Both CLI clients, main composition root, settings IPC, preload and test bridge use saved policies. Settings updates are serialized and atomic.
 - `package.nix` and `flake.nix` supply Bubblewrap and jq. AppImage isolation uses host tools.
+
+## [2026-12-28] — Optional Claude and Codex usage limit warnings
+
+### Summary
+
+Writers can enable account limit banners under Settings → Appearance → Notifications. Each banner reports the available percentage and reset time, and remains visible after the agent finishes.
+
+### Added
+- `src/infrastructure/usageWarnings.ts` — Handles Claude rate limit events, Codex quota snapshots and throttled Codex account checks.
+- `src/renderer/components/Layout/UsageNotices.tsx` — Displays dismissible warnings across pages and clears expired readings.
+- Tests cover thresholds, the CLI protocol, timeout, dismissal, settings and disabled behavior.
+
+### Changed
+- CLI clients, main process, preload and settings share the opt-in preference and usage notice channel.
+
+## [2026-12-30] — Navigate chapters from the bottom of the reader
+
+### Summary
+
+Manuscript and Workspace readers now have Previous and Next controls that remain visible while scrolling. Full book navigation jumps to chapter headings.
+
+### Added
+- `src/renderer/components/common/ChapterNavigation.tsx` — Shared footer with destination tooltips and disabled buttons at the ends of the list.
+
+### Changed
+- `ManuscriptView.tsx` and `ChapterTab.tsx` use the existing chapter selection and scroll memory. Tests cover collapsed navigation, chapter boundaries, reading positions and full book jumps.

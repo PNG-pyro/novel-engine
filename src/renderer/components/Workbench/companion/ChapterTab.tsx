@@ -1,4 +1,5 @@
 import { ChapterScrollButtons } from '../../common/ChapterScrollButtons';
+import { ChapterNavigation } from '../../common/ChapterNavigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useBookStore } from '../../../stores/bookStore';
 import { useDashboardStore } from '../../../stores/dashboardStore';
@@ -343,6 +344,9 @@ export function ChapterTab(): React.ReactElement {
             <ProseViewer content={content} />
           )}
         </div>
+      )}
+      {mode === 'reader' && (
+        <ChapterNavigation chapters={chapters} selected={selected} onSelect={setSelected} label={chapterLabel} />
       )}
       </div>
       {markupOn && markupAvailable && (

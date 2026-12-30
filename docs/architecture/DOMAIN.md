@@ -733,3 +733,5 @@ AppSettings has optional syncFolder, syncAuthor and syncStatus fields. IDatabase
 `AppSettings.paletteShortcut` stores the command palette shortcut preset. Omitted values use the platform modifier plus K.
 
 `AppSettings.cliPermissions` stores independent Claude and Codex policies. `cliPermissions.ts` defines access levels, Standard defaults, validation and Claude command preapprovals. Strict keeps the current workspace access and ignores the shared paths without deleting the user's Isolated choices.
+
+`AppSettings.showUsageWarnings` is opt-in. `UsageWarning` carries the provider, window, status and optional percentage used and reset time in Unix seconds. A clear status removes a previous warning.

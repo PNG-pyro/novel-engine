@@ -340,6 +340,20 @@ describe('ManuscriptView', () => {
     expect(await screen.findByText('Burger prose.')).toBeInTheDocument();
   });
 
+  it('steps between chapters with the rail collapsed and keeps the reading spot', async () => {
+    renderView();
+    const first = (await screen.findByText('Opening prose.')).closest<HTMLElement>('[data-scroll-root]')!;
+    fireEvent.click(screen.getByRole('button', { name: 'Hide chapter list' }));
+    fireEvent.scroll(first, { target: { scrollTop: 345 } });
+    fireEvent.click(screen.getByRole('button', { name: 'Next chapter' }));
+    await screen.findByText('Burger prose.');
+    expect(screen.getByRole('button', { name: 'Next chapter' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Previous chapter' }));
+    const restored = (await screen.findByText('Opening prose.')).closest<HTMLElement>('[data-scroll-root]')!;
+    await waitFor(() => expect(restored.scrollTop).toBe(345));
+    fireEvent.click(screen.getByRole('button', { name: 'Show chapter list' }));
+  });
+
   it('assembles the full book in Full book scope', async () => {
     const { bridge } = renderView();
     await screen.findByText('Opening prose.');
@@ -358,6 +372,11 @@ describe('ManuscriptView', () => {
 
     expect(await screen.findByText(/Opening prose\./)).toBeInTheDocument();
     expect(screen.getByText(/Burger prose\./)).toBeInTheDocument();
+    const heading = screen.getByRole('heading', { name: 'The Burger' });
+    heading.scrollIntoView = vi.fn();
+    fireEvent.click(screen.getByRole('button', { name: 'Next chapter' }));
+    expect(heading.scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+    expect(screen.getByRole('button', { name: 'Next chapter' })).toBeDisabled();
   });
 
   it('opens Find & Replace from the toolbar', async () => {

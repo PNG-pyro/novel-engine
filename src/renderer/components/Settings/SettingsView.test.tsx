@@ -220,6 +220,15 @@ describe('SettingsView', () => {
     );
   });
 
+  it('lets writers opt in to usage warnings separately from OS notifications', async () => {
+    const { bridge } = renderSettings();
+    fireEvent.click(screen.getByRole('button', { name: /Appearance/ }));
+    const toggle = screen.getByLabelText('Show Claude and Codex usage limit warnings');
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    await waitFor(() => expect(bridge.settings.update).toHaveBeenCalledWith({ showUsageWarnings: true }));
+  });
+
   it('About shows the real version and checks for updates on demand', async () => {
     const newer = makeUpdateCheckResult({ latestVersion: '0.11.0', updateAvailable: true, releaseUrl: 'https://example.test/r' });
     const check = vi.fn(async () => makeUpdateCheckResult());
