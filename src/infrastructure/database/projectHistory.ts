@@ -43,9 +43,7 @@ export function restoreHistory(db: Database.Database, slug: string, data: unknow
   db.transaction(() => {
     if (replace) {
       // Cascades clear messages and dependent chat rows. Any import failure rolls this back.
-      for (const [table, where] of Object.entries(filters)) {
-        if (where === book) db.prepare(`DELETE FROM ${table} WHERE book_slug = ?`).run(slug);
-      }
+      deleteBookRows(db, slug);
     } else if (hasHistory(db, slug)) throw new Error('Book history already exists.');
     for (const table of Object.keys(filters)) {
       const rows = history?.[table];
@@ -76,4 +74,21 @@ export function restoreHistory(db: Database.Database, slug: string, data: unknow
     }
     publish(original => ids.get('conversations:' + original) ?? null);
   }).immediate();
+}
+
+/** Remove local stream data before deleting the conversations it refers to. */
+export function deleteHistory(db: Database.Database, slug: string): void {
+  db.transaction(() => {
+    db.prepare(`DELETE FROM stream_events WHERE ${chat} OR session_id IN
+      (SELECT id FROM stream_sessions WHERE book_slug = ? OR ${chat})`).run(slug, slug, slug);
+    db.prepare(`DELETE FROM stream_sessions WHERE book_slug = ? OR ${chat}`).run(slug, slug);
+    deleteBookRows(db, slug);
+  })();
+}
+
+// Foreign keys cascade from conversations, messages and tags to dependent tables.
+function deleteBookRows(db: Database.Database, slug: string) {
+  for (const [table, where] of Object.entries(filters)) {
+    if (where === book) db.prepare(`DELETE FROM ${table} WHERE book_slug = ?`).run(slug);
+  }
 }

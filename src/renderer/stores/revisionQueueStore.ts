@@ -586,3 +586,9 @@ export const useRevisionQueueStore = create<RevisionQueueState>((set, get) => ({
     set((s) => ({ isMinimized: !s.isMinimized }));
   },
 }));
+
+export function forgetBookRevisions(slug: string) {
+  bookStateCache.delete(slug);
+  const queue = useRevisionQueueStore.getState();
+  if (queue.plan?.bookSlug === slug) queue.reset();
+}

@@ -61,9 +61,9 @@ export class KeptTextStore implements IKeptTextStore {
     return out.sort((a, b) => a.record.keptAt.localeCompare(b.record.keptAt));
   }
 
-  async remove(id: string): Promise<void> {
+  async remove(id: string, bookSlug?: string): Promise<void> {
     for (const { record } of await this.list()) {
-      if (record.id !== id) continue;
+      if (record.id !== id || (bookSlug !== undefined && record.bookSlug !== bookSlug)) continue;
       const files = this.filesFor(record);
       await fs.rm(files.text, { force: true });
       await fs.rm(files.meta, { force: true });

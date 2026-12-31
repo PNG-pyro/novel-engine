@@ -261,3 +261,38 @@ describe('LibraryView', () => {
     expect(startImport).toHaveBeenCalledTimes(1);
   });
 });
+
+it('only removes the selected card after permanent deletion is confirmed', async () => {
+  const remove = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce({ warnings: [] });
+  const { bridge } = renderLibrary({ bridge: { books: {
+    list: vi.fn(async () => BOOKS), delete: remove, getActiveSlug: async () => 'alpha',
+  } } });
+  await screen.findByText('Alpha');
+  localStorage.setItem('novel-engine-convo:alpha', 'old-chat');
+  const chooseDelete = () => {
+    fireEvent.click(screen.getAllByTitle('Book actions')[0]);
+    fireEvent.click(screen.getByText('Delete book…'));
+  };
+  chooseDelete();
+  await waitFor(() => expect(remove).toHaveBeenCalledWith('alpha'));
+  expect(screen.getByText('Alpha')).toBeInTheDocument();
+  expect(localStorage.getItem('novel-engine-convo:alpha')).toBe('old-chat');
+  chooseDelete();
+  await screen.findByText('Deleted “Alpha”.');
+  expect(screen.queryByText('Alpha')).toBeNull();
+  expect(screen.getByText('Beta')).toBeInTheDocument();
+  expect(useBookStore.getState().activeSlug).toBe('');
+  expect(localStorage.getItem('novel-engine-convo:alpha')).toBeNull();
+  expect(bridge.books.archive).not.toHaveBeenCalled();
+});
+
+it('keeps the book visible and reports a deletion error', async () => {
+  renderLibrary({ bridge: { books: {
+    list: vi.fn(async () => BOOKS), delete: vi.fn().mockRejectedValue(new Error('Book is busy')),
+  } } });
+  await screen.findByText('Alpha');
+  fireEvent.click(screen.getAllByTitle('Book actions')[0]);
+  fireEvent.click(screen.getByText('Delete book…'));
+  expect(await screen.findByText('Book is busy')).toBeVisible();
+  expect(screen.getByText('Alpha')).toBeVisible();
+});

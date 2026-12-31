@@ -122,6 +122,8 @@ const api = {
     getAbsolutePath: (bookSlug: string, relativePath: string): Promise<string> =>
       ipcRenderer.invoke('books:getAbsolutePath', bookSlug, relativePath),
 
+    delete: (slug: string): Promise<{ warnings: string[] } | null> =>
+      ipcRenderer.invoke('books:delete', slug),
     archive: (slug: string): Promise<void> =>
       ipcRenderer.invoke('books:archive', slug),
     unarchive: (slug: string): Promise<BookMeta> =>

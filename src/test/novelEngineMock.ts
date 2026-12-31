@@ -303,6 +303,7 @@ export function installNovelEngineMock(overrides: BridgeOverrides = {}): NovelEn
       uploadCover: vi.fn(async () => null),
       getCoverImagePath: vi.fn(async () => null),
       getAbsolutePath: vi.fn(async () => ''),
+      delete: vi.fn(async () => null),
       archive: vi.fn(async () => undefined),
       unarchive: vi.fn(async () => makeBookMeta()),
       listArchived: vi.fn(async () => []),

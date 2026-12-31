@@ -1,7 +1,14 @@
 import { readShelfOrder } from '../util/shelfOrder';
 import { create } from 'zustand';
 import type { BookSummary } from '@domain/types';
-import { useChatStore } from './chatStore';
+import { useSettingsStore } from './settingsStore';
+import { useUnsavedTextStore } from './unsavedTextStore';
+import { useOpenEditorStore } from './openEditorStore';
+import { useDashboardStore } from './dashboardStore';
+import { usePipelineStore } from './pipelineStore';
+import { useMarkupStore } from './markupStore';
+import { forgetBookRevisions } from './revisionQueueStore';
+import { clearBookConversation, useChatStore } from './chatStore';
 import { useViewStore } from './viewStore';
 import { useAutoDraftStore } from './autoDraftStore';
 
@@ -29,6 +36,7 @@ type BookState = {
    * If the archived book was active, clears the active selection.
    */
   archiveBook: (slug: string) => Promise<void>;
+  deleteBook: (slug: string) => Promise<{ warnings: string[] } | null>;
   /**
    * Unarchive a book — restores it to the active list and selects it.
    */
@@ -154,6 +162,39 @@ export const useBookStore = create<BookState>((set, get) => ({
       console.error('Failed to upload cover:', error);
       return null;
     }
+  },
+
+  deleteBook: async (slug) => {
+    if (useOpenEditorStore.getState().hasUnsaved(slug)) {
+      throw new Error('Save or discard your open edits before deleting this book.');
+    }
+    const wasActive = get().activeSlug === slug;
+    const result = await window.novelEngine.books.delete(slug);
+    if (!result) return null;
+
+    const active = get().activeSlug;
+    const clearActive = active === slug || (!active && wasActive);
+    set(state => ({
+      books: state.books.filter(book => book.slug !== slug),
+      ...(clearActive ? { activeSlug: '', chapters: [], totalWordCount: 0 } : {}),
+    }));
+    if (clearActive) await useChatStore.getState().switchBook('');
+    try { clearBookConversation(slug); } catch { /* local storage unavailable */ }
+    useAutoDraftStore.getState().reset(slug);
+    forgetBookRevisions(slug);
+    useUnsavedTextStore.setState(s => ({ items: s.items.filter(item => item.bookSlug !== slug) }));
+    useMarkupStore.setState(s => ({
+      byChapter: Object.fromEntries(Object.entries(s.byChapter).filter(([key]) => !key.startsWith(slug + '\u0000'))),
+      pendingSend: s.pendingSend?.bookSlug === slug ? null : s.pendingSend,
+    }));
+    usePipelineStore.setState(s => {
+      const cache = { ...s.cache };
+      delete cache[slug];
+      return { cache, ...(s.displayedSlug === slug ? { displayedSlug: '', phases: [], activePhase: null } : {}) };
+    });
+    if (useDashboardStore.getState().loadedSlug === slug) useDashboardStore.setState(useDashboardStore.getInitialState());
+    await useSettingsStore.getState().load();
+    return result;
   },
 
   archiveBook: async (slug: string) => {

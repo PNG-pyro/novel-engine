@@ -61,6 +61,7 @@ Everything in `src/main/ipc/` and `src/preload/`. Thin adapter layer between app
 | `books:getCoverImagePath` | invoke | `fs.getCoverImageAbsolutePath(slug)` | `string \| null` |
 | `books:getAbsolutePath` | invoke | `path.join(booksDir, bookSlug, relativePath)` | `string` |
 | `books:archive` | invoke | `fs.archiveBook(slug)` | `void` |
+| `books:delete` | invoke | `books.delete(slug)` | Native confirmation, then local deletion. Returns null on cancel or an object containing cleanup warnings. |
 | `books:unarchive` | invoke | `fs.unarchiveBook(slug)` + triggers watcher switch | `BookMeta` |
 | `books:listArchived` | invoke | `fs.listArchivedBooks()` | `BookSummary[]` |
 

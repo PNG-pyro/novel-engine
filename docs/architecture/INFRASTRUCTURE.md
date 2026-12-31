@@ -383,3 +383,7 @@ The provider receives a small environment, its own API key variables if present,
 ### Account limits
 
 `usageWarnings.ts` reads Claude's `rate_limit_event` and Codex quota snapshots. During enabled Codex runs, a shared one-minute throttle bounds additional `account/rateLimits/read` requests. Each check uses a short-lived Codex app server over stdio with a 12-second timeout. It starts no thread or model turn. Isolated runs use Strict for the probe without mounting any book. Failures report unavailable limits independently of the agent stream.
+
+### Permanent local deletion
+
+`deleteProject.ts` checks book identity, path, archive collisions and activity before and after confirmation. It renames the book to a hidden sibling, calls `database/projectHistory.ts` to delete stream events, sessions and book history in one transaction, and restores the original folder on a database error. Foreign keys cascade to messages, tasks, usage and chat metadata. After commit it clears the active selection if needed, revision cache, series membership, recovery entries and book model, then removes the staged directory. Cleanup errors are returned to the Library. An interruption can leave a hidden `.deleting-*` folder for manual recovery. Backups and shared sync copies are outside this operation.

@@ -45,8 +45,8 @@ export class UnsavedTextService implements IUnsavedTextService {
     }));
   }
 
-  async discard(id: string): Promise<void> {
-    await this.store.remove(id);
+  async discard(id: string, bookSlug?: string): Promise<void> {
+    await this.store.remove(id, bookSlug);
   }
 
   async recoveryFile(id: string): Promise<string> {
@@ -79,7 +79,7 @@ export class UnsavedTextService implements IUnsavedTextService {
     }
     await this.fs.writeFile(record.bookSlug, record.path, text);
     await this.versions.snapshotContent(record.bookSlug, record.path, text, 'user');
-    await this.store.remove(id);
+    await this.store.remove(id, record.bookSlug);
     return { saved: true, path: record.path };
   }
 
@@ -101,7 +101,7 @@ export class UnsavedTextService implements IUnsavedTextService {
     for (let n = 2; await this.fs.fileExists(record.bookSlug, copy); n++) copy = nameFor(n);
     await this.fs.writeFile(record.bookSlug, copy, text);
     await this.versions.snapshotContent(record.bookSlug, copy, text, 'user');
-    await this.store.remove(id);
+    await this.store.remove(id, record.bookSlug);
     return copy;
   }
 

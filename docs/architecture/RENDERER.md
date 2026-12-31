@@ -667,3 +667,7 @@ The Help button in the navigation rail and the Help action in Commands share the
 ### Chapter navigation
 
 `common/ChapterNavigation.tsx` places Previous and Next below the Reader scroll area in Manuscript and the Workspace Chapter tab. Each view supplies its existing selection handler and ordered chapters. Full book uses the assembled chapter order and heading links. The controls stay outside the selectable prose.
+
+### Library deletion
+
+`BookCard` offers Delete book alongside Archive. The book store blocks unsaved edits, waits for main-process confirmation, and clears the deleted book’s cached state on success. The Library removes it from recent history and shows any cleanup warnings. Deleting the active book leaves the Library open with no active selection.

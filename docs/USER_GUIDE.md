@@ -610,3 +610,11 @@ Availability depends on the CLI version, sign-in and plan. A large turn may exha
 ### Moving between chapters
 
 Use **← Previous** and **Next →** at the bottom of the Manuscript reader or the Workspace Chapter reader. Hover over a button to see the destination. These controls stay visible with the chapter list hidden. In Full book, they jump to the corresponding heading.
+
+### Delete a book and start over
+
+In **Library**, open the book’s **⋯** menu and choose **Delete book…**. Check the title and folder in the confirmation, then choose **Delete permanently**. You can import the same title again. To keep a backup, choose **Export project ZIP** first and save it outside the book folder.
+
+Deletion removes the entire local project folder, including chapter drafts, notes, sources, assets and builds. It also clears the book’s conversations, revisions, usage records, recovery text, model override and series membership. The shared series bible remains. External originals, separately saved ZIPs and copies in a shared sync folder remain. Other devices may still have their own copies.
+
+Save or discard open edits and let background work finish first. **Archive** keeps the book and its history for later. To delete an archived book, restore it to the Library first.

@@ -522,3 +522,5 @@ Key behaviors:
 ### Book model defaults
 
 ChatService, MultiCallOrchestrator, SourceGenerationService, RevisionQueueService, AuditService and MotifLedgerService resolve settings against the request's book slug. This keeps concurrent books independent. Chapter audits still prefer an available secondary model.
+
+`UnsavedTextService.discard` can scope recovery removal to a book. Permanent deletion supplies the slug so a matching recovery ID in another book is preserved.

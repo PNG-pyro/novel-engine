@@ -78,7 +78,7 @@ function loadBookConversation(bookSlug: string): string | null {
   return localStorage.getItem(`novel-engine-convo:${bookSlug}`);
 }
 
-function clearBookConversation(bookSlug: string): void {
+export function clearBookConversation(bookSlug: string): void {
   localStorage.removeItem(`novel-engine-convo:${bookSlug}`);
 }
 
@@ -441,6 +441,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
       _streamOrigin: null,
     });
 
+    if (!newBookSlug) return;
     // Step 3: Load conversations for the new book
     try {
       const conversations = await window.novelEngine.chat.getConversations(newBookSlug);

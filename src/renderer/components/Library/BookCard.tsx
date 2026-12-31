@@ -24,6 +24,7 @@ type BookCardProps = {
   onInfo: () => void;
   onExport?: () => void;
   onArchive: () => void;
+  onDelete: () => void;
 };
 
 export function BookCard({
@@ -36,6 +37,7 @@ export function BookCard({
   onInfo,
   onExport,
   onArchive,
+  onDelete,
 }: BookCardProps): React.ReactElement {
   const cacheEntry = usePipelineStore((s) => s.cache[book.slug]);
   const [coverError, setCoverError] = useState(false);
@@ -164,6 +166,16 @@ export function BookCard({
                 className="block w-full px-3 py-1.5 text-left text-xs text-ne-ink-dim hover:bg-ne-bg2 hover:text-ne-ink"
               >
                 Archive
+              </button>
+              <button
+                onClick={e => {
+                  e.stopPropagation();
+                  setMenuOpen(false);
+                  onDelete();
+                }}
+                className="block w-full border-t border-ne-line px-3 py-1.5 text-left text-xs text-ne-sable hover:bg-ne-bg2"
+              >
+                Delete book…
               </button>
             </div>
           </>

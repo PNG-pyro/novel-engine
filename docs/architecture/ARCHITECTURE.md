@@ -385,3 +385,7 @@ The main composition root injects settings into both CLI clients. Each run reads
 ### CLI usage warnings
 
 The main process shares one `UsageWarnings` instance across Claude and Codex clients. It sends account usage notices directly to the application layout independently of chat streaming, book selection and agent completion notifications.
+
+### Permanent book deletion
+
+The Library requests deletion through the main process, which owns the confirmation dialog. Infrastructure coordinates local folder removal with a book-scoped SQLite transaction and separate cleanup of related settings, series and recovery records. Archiving continues to preserve all history.

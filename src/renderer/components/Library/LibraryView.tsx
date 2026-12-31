@@ -526,6 +526,24 @@ export function LibraryView(): React.ReactElement {
 
   const [transferring, setTransferring] = useState(false);
   const [notice, setNotice] = useState('');
+  async function deleteBook(book: BookSummary) {
+    if (transferring) return;
+    setTransferring(true);
+    setNotice('');
+    try {
+      const result = await useBookStore.getState().deleteBook(book.slug);
+      if (!result) return;
+      setOrder(prev => ({ ...prev, recent: prev.recent.filter(slug => slug !== book.slug) }));
+      setNotice(result.warnings.length
+        ? 'Book deleted, but some cleanup failed. ' + result.warnings.join(' • ')
+        : 'Deleted “' + book.title + '”.');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : String(error));
+    } finally {
+      setTransferring(false);
+    }
+  }
+
   async function transfer(slug?: string) {
     if (transferring) return;
     setTransferring(true);
@@ -554,6 +572,7 @@ export function LibraryView(): React.ReactElement {
       onInfo={() => setInfoSlug(book.slug)}
       onExport={() => void transfer(book.slug)}
       onArchive={() => setArchiveTarget(book)}
+      onDelete={() => void deleteBook(book)}
     />
   );
 

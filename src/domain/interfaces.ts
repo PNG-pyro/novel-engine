@@ -133,6 +133,7 @@ export interface IAgentService {
 export interface IDatabaseService {
   readProjectHistory(slug: string): unknown;
   hasProjectHistory(slug: string): boolean;
+  deleteProjectHistory(slug: string): void;
   restoreProjectHistory(slug: string, history: unknown, publish: (conversationId: (original: string) => string | null) => void, replace?: boolean): void;
   // Conversations
   createConversation(conv: Omit<Conversation, 'createdAt' | 'updatedAt'>): Conversation;
@@ -1178,7 +1179,7 @@ export interface IKeptTextStore {
   /** Write the text and its record; returns the absolute path of the text file. */
   save(record: KeptTextRecord, text: string): Promise<string>;
   list(): Promise<{ record: KeptTextRecord; text: string; file: string }[]>;
-  remove(id: string): Promise<void>;
+  remove(id: string, bookSlug?: string): Promise<void>;
 }
 
 /**
@@ -1189,7 +1190,7 @@ export interface IKeptTextStore {
 export interface IUnsavedTextService {
   keep(bookSlug: string, path: string, text: string, baseContent: string): Promise<KeptText>;
   list(): Promise<KeptText[]>;
-  discard(id: string): Promise<void>;
+  discard(id: string, bookSlug?: string): Promise<void>;
   /** Overwrite the original — only when the book isn't busy, the file still matches what the text was based on, and its chapter folder exists. */
   saveAgain(id: string): Promise<SaveKeptTextResult>;
   /** Save next to the original under a name nothing tidies away. Returns the copy's book-relative path. */

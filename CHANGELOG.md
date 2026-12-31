@@ -2818,3 +2818,17 @@ Manuscript and Workspace readers now have Previous and Next controls that remain
 
 ### Changed
 - `ManuscriptView.tsx` and `ChapterTab.tsx` use the existing chapter selection and scroll memory. Tests cover collapsed navigation, chapter boundaries, reading positions and full book jumps.
+
+## [2026-12-31] — Delete a local book and its history
+
+### Summary
+
+The Library book menu offers permanent deletion with a native confirmation that defaults to Cancel. A new import can reuse the title without picking up old chats, chapters or statistics.
+
+### Added
+- `src/infrastructure/deleteProject.ts` and integration tests — Validate the book, block busy projects, stage the directory, restore it on database failure and report cleanup issues.
+- `books:delete` IPC and preload bridge — Confirm deletion of the named book in the main process.
+
+### Changed
+- Database and recovery services delete records scoped to the chosen book, including stream history.
+- Library cards, book and chat stores and revision caches clear the deleted project while preserving other books.

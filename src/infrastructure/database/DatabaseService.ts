@@ -1,4 +1,4 @@
-import { readHistory, hasHistory, restoreHistory } from './projectHistory';
+import { deleteHistory, readHistory, hasHistory, restoreHistory } from './projectHistory';
 import type { MessageAttachment } from '@domain/selectedPassage';
 import type { ConversationSummary } from '@domain/compaction';
 import { bookRelativePath, type BookTag, type ChatFileLink, type ChatFileSource, type ChatListEntry, type ChatMetaPatch } from '@domain/chatLibrary';
@@ -38,6 +38,7 @@ export class DatabaseService implements IDatabaseService {
 
   readProjectHistory(slug: string) { return readHistory(this.db, slug); }
   hasProjectHistory(slug: string) { return hasHistory(this.db, slug); }
+  deleteProjectHistory(slug: string) { deleteHistory(this.db, slug); }
   restoreProjectHistory(slug: string, history: unknown, publish: (conversationId: (original: string) => string | null) => void, replace?: boolean) {
     restoreHistory(this.db, slug, history, publish, replace);
   }

@@ -1,3 +1,4 @@
+import { deleteProject } from '@infra/deleteProject';
 import { sandboxStatus, testSandbox } from '@infra/cliSandbox';
 import { permissionsFor, type Cli } from '@domain/cliPermissions';
 import { ipcMain, BrowserWindow, clipboard, dialog, nativeTheme, shell } from 'electron';
@@ -321,6 +322,20 @@ export function registerIpcHandlers(services: {
   handle('books:getAbsolutePath', (_, bookSlug: string, relativePath: string) =>
     services.fs.getAbsolutePath(bookSlug, relativePath),
   );
+
+  handle('books:delete', async (event, slug: string) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) throw new Error('No window found');
+    return deleteProject(paths.booksDir, slug, services, async title => {
+      const { response } = await dialog.showMessageBox(win, {
+        type: 'warning', title: 'Delete book permanently?',
+        message: 'Permanently delete “' + title + '”?',
+        detail: 'This removes the entire local book folder (' + slug + '), including chapters, sources, builds, conversations, recovery text and database history. This cannot be undone. Exported backups and shared sync copies remain.',
+        buttons: ['Cancel', 'Delete permanently'], defaultId: 0, cancelId: 0, noLink: true,
+      });
+      return response === 1;
+    }, hooks?.onActiveBookChanged);
+  });
 
   handle('books:archive', async (_, slug: string) => {
     await services.fs.archiveBook(slug);

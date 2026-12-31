@@ -29,6 +29,7 @@ function renderCard(
     onChangeCover: vi.fn(),
     onInfo: vi.fn(),
     onArchive: vi.fn(),
+    onDelete: vi.fn(),
   };
   const utils = renderApp(
     <BookCard book={book} volumeNumber={opts.volumeNumber} coverTimestamp={1} {...handlers} />,
